@@ -46,9 +46,10 @@ function Profile() {
           <div
             style={{
               padding: "36px",
-              borderRadius: "14px",
-              background: "radial-gradient(circle at 80% 20%, rgba(124, 58, 237, 0.12), transparent 40%), #0d0e13",
-              border: "1px solid #282a34",
+              borderRadius: "16px",
+              background: "var(--bg-surface)",
+              border: "1.5px solid var(--border-medium)",
+              boxShadow: "var(--shadow-card)",
               display: "flex",
               alignItems: "center",
               gap: "24px",
@@ -60,14 +61,14 @@ function Profile() {
                 width: "72px",
                 height: "72px",
                 borderRadius: "50%",
-                background: "#21183a",
-                color: "#a78bfa",
+                background: "#111216",
+                color: "#ffffff",
                 fontSize: "24px",
-                fontWeight: "700",
+                fontWeight: "800",
+                fontFamily: "var(--font-display)",
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "center",
-                border: "2px solid #8b5cf640",
               }}
             >
               {user?.avatar || "U"}
@@ -75,26 +76,29 @@ function Profile() {
 
             <div>
               <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
-                <h1 style={{ margin: 0, fontSize: "24px" }}>{user?.name || "Developer"}</h1>
+                <h1 style={{ margin: 0, fontSize: "28px", fontFamily: "var(--font-display)", fontWeight: "800" }}>
+                  {user?.name || "Developer"}
+                </h1>
                 <span
                   style={{
-                    padding: "3px 9px",
+                    padding: "4px 10px",
                     borderRadius: "20px",
-                    background: "#181326",
-                    border: "1px solid #382c56",
-                    color: "#a78bfa",
+                    background: "var(--pillar-cobalt-bg)",
+                    border: "1px solid var(--pillar-cobalt-border)",
+                    color: "var(--pillar-cobalt)",
+                    fontFamily: "var(--font-mono)",
                     fontSize: "10px",
-                    fontWeight: "600",
-                    textTransform: "capitalize",
+                    fontWeight: "700",
+                    textTransform: "uppercase",
                   }}
                 >
                   {user?.role}
                 </span>
               </div>
-              <p style={{ margin: "6px 0 0", color: "#71717a", fontSize: "12px" }}>
+              <p style={{ margin: "6px 0 0", color: "var(--text-secondary)", fontSize: "13px" }}>
                 @{user?.username} · {user?.email}
               </p>
-              <p style={{ margin: "4px 0 0", color: "#a1a1aa", fontSize: "11px" }}>
+              <p style={{ margin: "4px 0 0", color: "var(--text-muted)", fontSize: "12px" }}>
                 {user?.bio || "Educational Software Engineering Portfolio"}
               </p>
             </div>
@@ -103,25 +107,25 @@ function Profile() {
           {/* STATS */}
           <div className="stats-grid" style={{ marginBottom: "32px" }}>
             <div className="stat-card">
-              <span className="stat-icon" style={{ display: "flex", alignItems: "center", justifyContent: "center" }}><Zap size={18} color="#a78bfa" /></span>
+              <span className="stat-icon" style={{ display: "flex", alignItems: "center", justifyContent: "center" }}><Zap size={18} color="var(--pillar-pink)" /></span>
               <h3 className="stat-value">{user?.xp?.toLocaleString() || 0}</h3>
               <div className="stat-label">Total XP</div>
             </div>
 
             <div className="stat-card">
-              <span className="stat-icon" style={{ display: "flex", alignItems: "center", justifyContent: "center" }}><Trophy size={18} color="#f59e0b" /></span>
+              <span className="stat-icon" style={{ display: "flex", alignItems: "center", justifyContent: "center" }}><Trophy size={18} color="var(--pillar-amber)" /></span>
               <h3 className="stat-value">{user?.points?.toLocaleString() || 0}</h3>
               <div className="stat-label">Contribution Points</div>
             </div>
 
             <div className="stat-card">
-              <span className="stat-icon" style={{ display: "flex", alignItems: "center", justifyContent: "center" }}><FolderKanban size={18} color="#38bdf8" /></span>
+              <span className="stat-icon" style={{ display: "flex", alignItems: "center", justifyContent: "center" }}><FolderKanban size={18} color="var(--pillar-cobalt)" /></span>
               <h3 className="stat-value">{userProjects.length}</h3>
               <div className="stat-label">Projects</div>
             </div>
 
             <div className="stat-card">
-              <span className="stat-icon" style={{ display: "flex", alignItems: "center", justifyContent: "center" }}><GraduationCap size={18} color="#10b981" /></span>
+              <span className="stat-icon" style={{ display: "flex", alignItems: "center", justifyContent: "center" }}><GraduationCap size={18} color="var(--pillar-emerald)" /></span>
               <h3 className="stat-value">{classes.length}</h3>
               <div className="stat-label">Enrolled Classes</div>
             </div>
@@ -130,15 +134,16 @@ function Profile() {
           {/* BADGES & ACHIEVEMENTS */}
           <div
             style={{
-              padding: "24px",
-              borderRadius: "10px",
-              background: "#0d0e13",
-              border: "1px solid #252832",
+              padding: "28px",
+              borderRadius: "16px",
+              background: "var(--bg-surface)",
+              border: "1.5px solid var(--border-medium)",
+              boxShadow: "var(--shadow-card)",
               marginBottom: "32px",
             }}
           >
-            <h3 style={{ margin: "0 0 16px", fontSize: "16px", display: "flex", alignItems: "center", gap: "8px" }}>
-              <Award size={18} color="#a78bfa" /> Earned Achievements
+            <h3 style={{ margin: "0 0 18px", fontSize: "18px", fontFamily: "var(--font-display)", fontWeight: "800", display: "flex", alignItems: "center", gap: "8px", textTransform: "uppercase" }}>
+              <Award size={20} color="var(--pillar-pink)" /> Earned Achievements
             </h3>
 
             <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(260px, 1fr))", gap: "14px" }}>
@@ -147,18 +152,18 @@ function Profile() {
                   key={idx}
                   style={{
                     padding: "16px",
-                    borderRadius: "8px",
-                    background: "#111218",
-                    border: "1px solid #20222a",
+                    borderRadius: "10px",
+                    background: "var(--bg-surface-subtle)",
+                    border: "1px solid var(--border-subtle)",
                     display: "flex",
-                    gap: "12px",
+                    gap: "14px",
                     alignItems: "center",
                   }}
                 >
-                  <span style={{ display: "flex", alignItems: "center", justifyContent: "center", width: "40px", height: "40px", borderRadius: "8px", background: "rgba(255, 255, 255, 0.03)" }}>{b.icon}</span>
+                  <span style={{ display: "flex", alignItems: "center", justifyContent: "center", width: "42px", height: "42px", borderRadius: "10px", background: "var(--bg-surface)", border: "1px solid var(--border-subtle)" }}>{b.icon}</span>
                   <div>
-                    <strong style={{ fontSize: "13px", display: "block", color: "#e4e4e7" }}>{b.title}</strong>
-                    <span style={{ fontSize: "10px", color: "#71717a", display: "block", marginTop: "2px" }}>
+                    <strong style={{ fontSize: "13px", display: "block", color: "var(--text-primary)" }}>{b.title}</strong>
+                    <span style={{ fontSize: "11px", color: "var(--text-secondary)", display: "block", marginTop: "2px" }}>
                       {b.desc}
                     </span>
                   </div>
@@ -170,13 +175,14 @@ function Profile() {
           {/* ENROLLED CLASSES */}
           <div
             style={{
-              padding: "24px",
-              borderRadius: "10px",
-              background: "#0d0e13",
-              border: "1px solid #252832",
+              padding: "28px",
+              borderRadius: "16px",
+              background: "var(--bg-surface)",
+              border: "1.5px solid var(--border-medium)",
+              boxShadow: "var(--shadow-card)",
             }}
           >
-            <h3 style={{ margin: "0 0 16px", fontSize: "16px" }}>Classes & Courses</h3>
+            <h3 style={{ margin: "0 0 18px", fontSize: "18px", fontFamily: "var(--font-display)", fontWeight: "800", textTransform: "uppercase" }}>Classes & Courses</h3>
 
             <div style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
               {classes.length > 0 ? (
@@ -184,28 +190,29 @@ function Profile() {
                   <div
                     key={c.id}
                     style={{
-                      padding: "14px 18px",
-                      borderRadius: "8px",
-                      background: "#111218",
-                      border: "1px solid #20222a",
+                      padding: "16px 20px",
+                      borderRadius: "10px",
+                      background: "var(--bg-surface-subtle)",
+                      border: "1px solid var(--border-subtle)",
                       display: "flex",
                       justifyContent: "space-between",
                       alignItems: "center",
                     }}
                   >
                     <div>
-                      <strong style={{ fontSize: "13px", color: "#e4e4e7", display: "block" }}>{c.name}</strong>
-                      <span style={{ fontSize: "10px", color: "#71717a" }}>
+                      <strong style={{ fontSize: "14px", color: "var(--text-primary)", display: "block" }}>{c.name}</strong>
+                      <span style={{ fontSize: "11px", color: "var(--text-secondary)" }}>
                         Instructor: {c.teacher_name} · {c.student_count || 0} Students
                       </span>
                     </div>
                     <span
                       style={{
-                        padding: "4px 8px",
-                        borderRadius: "5px",
-                        background: "#1c162e",
-                        color: "#a78bfa",
-                        fontFamily: "monospace",
+                        padding: "5px 10px",
+                        borderRadius: "6px",
+                        background: "var(--bg-surface)",
+                        border: "1px solid var(--border-medium)",
+                        color: "var(--text-primary)",
+                        fontFamily: "var(--font-mono)",
                         fontSize: "11px",
                         fontWeight: "700",
                       }}
@@ -215,7 +222,7 @@ function Profile() {
                   </div>
                 ))
               ) : (
-                <div style={{ color: "#71717a", fontSize: "12px" }}>Not enrolled in any classes yet.</div>
+                <div style={{ color: "var(--text-muted)", fontSize: "13px" }}>Not enrolled in any classes yet.</div>
               )}
             </div>
           </div>

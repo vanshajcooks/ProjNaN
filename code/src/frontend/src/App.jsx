@@ -19,8 +19,20 @@ function ProtectedRoute({ children }) {
 
   if (loading) {
     return (
-      <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', background: '#08090d', color: '#a78bfa' }}>
-        Loading ProjNaN...
+      <div
+        style={{
+          minHeight: "100vh",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          backgroundColor: "var(--bg-canvas)",
+          color: "var(--text-primary)",
+          fontFamily: "var(--font-display)",
+          fontSize: "18px",
+          fontWeight: "700",
+        }}
+      >
+        PROJ<span style={{ color: "var(--pillar-pink)" }}>NaN.</span>
       </div>
     );
   }

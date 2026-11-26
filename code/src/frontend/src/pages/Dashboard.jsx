@@ -529,10 +529,11 @@ function Dashboard() {
                     <div
                       key={cls.id}
                       style={{
-                        padding: "20px",
-                        borderRadius: "10px",
-                        background: "#0d0e13",
-                        border: "1px solid #252832",
+                        padding: "22px",
+                        borderRadius: "var(--radius-lg)",
+                        background: "var(--bg-surface)",
+                        border: "1.5px solid var(--border-medium)",
+                        boxShadow: "var(--shadow-card)",
                         display: "flex",
                         flexDirection: "column",
                         justifyContent: "space-between",
@@ -644,13 +645,13 @@ function Dashboard() {
                   <div
                     style={{
                       gridColumn: "1 / -1",
-                      padding: "32px",
-                      borderRadius: "10px",
-                      background: "#0d0e13",
-                      border: "1px dashed #252832",
+                      padding: "36px",
+                      borderRadius: "var(--radius-lg)",
+                      background: "var(--bg-surface)",
+                      border: "1.5px dashed var(--border-medium)",
                       textAlign: "center",
-                      color: "#71717a",
-                      fontSize: "12px",
+                      color: "var(--text-muted)",
+                      fontSize: "13px",
                     }}
                   >
                     <p>You have not created any classes yet.</p>
@@ -728,13 +729,13 @@ function Dashboard() {
                 <div
                   style={{
                     gridColumn: "1 / -1",
-                    padding: "32px",
-                    borderRadius: "10px",
-                    background: "#0d0e13",
-                    border: "1px dashed #252832",
+                    padding: "36px",
+                    borderRadius: "var(--radius-lg)",
+                    background: "var(--bg-surface)",
+                    border: "1.5px dashed var(--border-medium)",
                     textAlign: "center",
-                    color: "#6f7380",
-                    fontSize: "12px",
+                    color: "var(--text-muted)",
+                    fontSize: "13px",
                   }}
                 >
                   <p>You have not joined or created any projects yet.</p>

@@ -79,20 +79,22 @@ function Explore() {
               onChange={(e) => setSearch(e.target.value)}
               style={{
                 width: "100%",
-                height: "44px",
-                padding: "0 14px 0 38px",
-                borderRadius: "8px",
-                background: "#0d0e13",
-                border: "1px solid #252832",
-                color: "#eeeeef",
-                fontSize: "12px",
+                height: "46px",
+                padding: "0 16px 0 42px",
+                borderRadius: "var(--radius-full)",
+                background: "var(--bg-surface)",
+                border: "1.5px solid var(--border-medium)",
+                color: "var(--text-primary)",
+                fontFamily: "var(--font-sans)",
+                fontSize: "13px",
                 outline: "none",
+                boxShadow: "var(--shadow-subtle)",
               }}
             />
           </div>
 
           {loading ? (
-            <div style={{ color: "#71717a" }}>Loading projects...</div>
+            <div style={{ color: "var(--text-muted)" }}>Loading projects...</div>
           ) : projects.length > 0 ? (
             <div className="project-grid">
               {projects.map((project) => (
@@ -102,13 +104,13 @@ function Explore() {
           ) : (
             <div
               style={{
-                padding: "45px",
-                borderRadius: "10px",
-                background: "#0d0e13",
-                border: "1px dashed #252832",
+                padding: "48px",
+                borderRadius: "var(--radius-lg)",
+                background: "var(--bg-surface)",
+                border: "1.5px dashed var(--border-medium)",
                 textAlign: "center",
-                color: "#6f7380",
-                fontSize: "12px",
+                color: "var(--text-muted)",
+                fontSize: "13px",
               }}
             >
               No matching projects found.

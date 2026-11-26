@@ -153,69 +153,75 @@ function Arena() {
             style={{
               display: "flex",
               gap: "10px",
-              borderBottom: "1px solid #1f2028",
+              borderBottom: "1px solid var(--border-subtle)",
               paddingBottom: "14px",
-              marginBottom: "24px",
+              marginBottom: "28px",
             }}
           >
             <button
               onClick={() => setActiveTab("challenges")}
               style={{
-                padding: "8px 16px",
-                borderRadius: "7px",
-                border: "1px solid",
-                borderColor: activeTab === "challenges" ? "#3b2a5c" : "transparent",
-                background: activeTab === "challenges" ? "#181326" : "transparent",
-                color: activeTab === "challenges" ? "#a78bfa" : "#71717a",
-                fontSize: "12px",
-                fontWeight: activeTab === "challenges" ? "600" : "400",
+                padding: "8px 18px",
+                borderRadius: "var(--radius-full)",
+                border: "1.5px solid",
+                borderColor: activeTab === "challenges" ? "var(--text-primary)" : "var(--border-medium)",
+                background: activeTab === "challenges" ? "var(--text-primary)" : "var(--bg-surface)",
+                color: activeTab === "challenges" ? "var(--text-inverse)" : "var(--text-secondary)",
+                fontFamily: "var(--font-sans)",
+                fontSize: "12.5px",
+                fontWeight: "600",
                 cursor: "pointer",
                 display: "inline-flex",
                 alignItems: "center",
                 gap: "6px",
+                transition: "all 0.15s ease",
               }}
             >
-              <Zap size={13} />
+              <Zap size={14} color={activeTab === "challenges" ? "#ffffff" : "var(--pillar-pink)"} />
               <span>Active Challenges ({challenges.length})</span>
             </button>
             <button
               onClick={() => setActiveTab("leaderboard")}
               style={{
-                padding: "8px 16px",
-                borderRadius: "7px",
-                border: "1px solid",
-                borderColor: activeTab === "leaderboard" ? "#3b2a5c" : "transparent",
-                background: activeTab === "leaderboard" ? "#181326" : "transparent",
-                color: activeTab === "leaderboard" ? "#a78bfa" : "#71717a",
-                fontSize: "12px",
-                fontWeight: activeTab === "leaderboard" ? "600" : "400",
+                padding: "8px 18px",
+                borderRadius: "var(--radius-full)",
+                border: "1.5px solid",
+                borderColor: activeTab === "leaderboard" ? "var(--text-primary)" : "var(--border-medium)",
+                background: activeTab === "leaderboard" ? "var(--text-primary)" : "var(--bg-surface)",
+                color: activeTab === "leaderboard" ? "var(--text-inverse)" : "var(--text-secondary)",
+                fontFamily: "var(--font-sans)",
+                fontSize: "12.5px",
+                fontWeight: "600",
                 cursor: "pointer",
                 display: "inline-flex",
                 alignItems: "center",
                 gap: "6px",
+                transition: "all 0.15s ease",
               }}
             >
-              <Trophy size={13} color="#f59e0b" />
+              <Trophy size={14} color={activeTab === "leaderboard" ? "#ffffff" : "var(--pillar-amber)"} />
               <span>Live Leaderboard</span>
             </button>
             <button
               onClick={() => setActiveTab("achievements")}
               style={{
-                padding: "8px 16px",
-                borderRadius: "7px",
-                border: "1px solid",
-                borderColor: activeTab === "achievements" ? "#3b2a5c" : "transparent",
-                background: activeTab === "achievements" ? "#181326" : "transparent",
-                color: activeTab === "achievements" ? "#a78bfa" : "#71717a",
-                fontSize: "12px",
-                fontWeight: activeTab === "achievements" ? "600" : "400",
+                padding: "8px 18px",
+                borderRadius: "var(--radius-full)",
+                border: "1.5px solid",
+                borderColor: activeTab === "achievements" ? "var(--text-primary)" : "var(--border-medium)",
+                background: activeTab === "achievements" ? "var(--text-primary)" : "var(--bg-surface)",
+                color: activeTab === "achievements" ? "var(--text-inverse)" : "var(--text-secondary)",
+                fontFamily: "var(--font-sans)",
+                fontSize: "12.5px",
+                fontWeight: "600",
                 cursor: "pointer",
                 display: "inline-flex",
                 alignItems: "center",
                 gap: "6px",
+                transition: "all 0.15s ease",
               }}
             >
-              <Award size={13} color="#c084fc" />
+              <Award size={14} color={activeTab === "achievements" ? "#ffffff" : "var(--pillar-cobalt)"} />
               <span>Badges & Achievements ({achievements.length})</span>
             </button>
           </div>
@@ -239,98 +245,104 @@ function Arena() {
                       key={c.id}
                       style={{
                         padding: "24px",
-                        borderRadius: "10px",
-                        background: "#0d0e13",
-                        border: c.user_status === "completed" ? "1px solid #1d3c31" : (c.user_status === "accepted" ? "1px solid #3b2a5c" : "1px solid #282a34"),
+                        borderRadius: "14px",
+                        background: "var(--bg-surface)",
+                        border: c.user_status === "completed" ? "1.5px solid var(--pillar-emerald)" : (c.user_status === "accepted" ? "1.5px solid var(--pillar-cobalt)" : "1.5px solid var(--border-medium)"),
+                        boxShadow: "var(--shadow-card)",
                         display: "flex",
                         flexDirection: "column",
                         justifyContent: "space-between",
                       }}
                     >
                       <div>
-                        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "10px" }}>
+                        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "12px" }}>
                           <span
                             style={{
-                              padding: "3px 8px",
-                              borderRadius: "4px",
-                              background: "#1c152e",
-                              color: "#a78bfa",
-                              fontSize: "9px",
+                              padding: "4px 8px",
+                              borderRadius: "6px",
+                              background: "var(--bg-surface-subtle)",
+                              border: "1px solid var(--border-subtle)",
+                              color: "var(--text-secondary)",
+                              fontFamily: "var(--font-mono)",
+                              fontSize: "10px",
                               fontWeight: "700",
+                              textTransform: "uppercase",
                             }}
                           >
                             {c.tag || "Challenge"} · {c.difficulty || "Standard"}
                           </span>
-                          <span style={{ color: "#f59e0b", fontSize: "12px", fontWeight: "700" }}>+{c.xp_reward} XP</span>
+                          <span style={{ color: "var(--pillar-amber)", fontFamily: "var(--font-mono)", fontSize: "13px", fontWeight: "800" }}>+{c.xp_reward} XP</span>
                         </div>
-                        <h3 style={{ margin: "0 0 6px", fontSize: "15px", color: "#f4f4f5" }}>{c.title}</h3>
-                        <p style={{ margin: 0, color: "#71717a", fontSize: "11px", lineHeight: "1.5" }}>
+                        <h3 style={{ margin: "0 0 6px", fontSize: "17px", fontFamily: "var(--font-display)", fontWeight: "700", color: "var(--text-primary)" }}>{c.title}</h3>
+                        <p style={{ margin: 0, color: "var(--text-secondary)", fontSize: "12px", lineHeight: "1.5" }}>
                           {c.description}
                         </p>
                       </div>
 
-                      <div style={{ marginTop: "20px" }}>
+                      <div style={{ marginTop: "22px" }}>
                         {c.user_status === "completed" ? (
                           <div
                             style={{
                               width: "100%",
-                              padding: "9px",
-                              borderRadius: "6px",
-                              background: "rgba(34, 197, 94, 0.12)",
-                              border: "1px solid #166534",
-                              color: "#4ade80",
+                              padding: "10px",
+                              borderRadius: "var(--radius-full)",
+                              background: "var(--pillar-emerald-bg)",
+                              border: "1px solid var(--pillar-emerald-border)",
+                              color: "var(--pillar-emerald-dark)",
                               textAlign: "center",
+                              fontFamily: "var(--font-mono)",
                               fontSize: "11px",
-                              fontWeight: "600",
+                              fontWeight: "700",
                               display: "flex",
                               alignItems: "center",
                               justifyContent: "center",
-                              gap: "5px",
+                              gap: "6px",
                             }}
                           >
-                            <Check size={13} />
+                            <Check size={14} />
                             <span>Completed (+{c.xp_reward} XP)</span>
                           </div>
                         ) : c.user_status === "accepted" ? (
                           <button
                             className="primary-button"
-                            style={{ width: "100%", fontSize: "11px", padding: "9px", display: "inline-flex", alignItems: "center", justifyContent: "center", gap: "5px" }}
+                            style={{ width: "100%", fontSize: "12px", padding: "10px", display: "inline-flex", alignItems: "center", justifyContent: "center", gap: "6px" }}
                             onClick={() => {
                               setCompletingChallenge(c);
                               setEvidenceText("");
                             }}
                           >
                             <span>Submit Evidence & Claim XP</span>
-                            <ArrowRight size={12} />
+                            <ArrowRight size={13} />
                           </button>
                         ) : (
                           <button
                             className="secondary-button"
-                            style={{ width: "100%", fontSize: "11px", padding: "9px", display: "inline-flex", alignItems: "center", justifyContent: "center", gap: "5px" }}
+                            style={{ width: "100%", fontSize: "12px", padding: "10px", display: "inline-flex", alignItems: "center", justifyContent: "center", gap: "6px" }}
                             onClick={() => handleAcceptChallenge(c.id)}
                           >
                             <span>Accept Challenge</span>
-                            <ArrowRight size={12} />
+                            <ArrowRight size={13} />
                           </button>
                         )}
                       </div>
                     </div>
                   ))
                 ) : (
-                  <div style={{ color: "#71717a", padding: "20px 0" }}>No challenges available.</div>
+                  <div style={{ color: "var(--text-muted)", padding: "20px 0" }}>No challenges available.</div>
                 )}
               </div>
 
               {/* CONTRIBUTIONS OVERVIEW */}
               <div
                 style={{
-                  padding: "24px",
-                  borderRadius: "10px",
-                  background: "#0d0e13",
-                  border: "1px solid #252832",
+                  padding: "28px",
+                  borderRadius: "16px",
+                  background: "var(--bg-surface)",
+                  border: "1.5px solid var(--border-medium)",
+                  boxShadow: "var(--shadow-card)",
                 }}
               >
-                <h3 style={{ margin: "0 0 14px", fontSize: "16px" }}>Your Recent Contribution History</h3>
+                <h3 style={{ margin: "0 0 16px", fontSize: "18px", fontFamily: "var(--font-display)", fontWeight: "800", textTransform: "uppercase" }}>Your Recent Contribution History</h3>
                 <div style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
                   {dashboardData?.recentActivities?.length > 0 ? (
                     dashboardData.recentActivities.map((act) => (
@@ -340,25 +352,25 @@ function Arena() {
                           display: "flex",
                           justifyContent: "space-between",
                           alignItems: "center",
-                          padding: "10px 0",
-                          borderBottom: "1px solid #1f2028",
+                          padding: "12px 0",
+                          borderBottom: "1px solid var(--border-subtle)",
                         }}
                       >
                         <div>
-                          <strong style={{ fontSize: "12px", display: "block", color: "#e4e4e7" }}>
+                          <strong style={{ fontSize: "13px", display: "block", color: "var(--text-primary)" }}>
                             {act.description}
                           </strong>
-                          <span style={{ fontSize: "9px", color: "#71717a" }}>
+                          <span style={{ fontSize: "10px", color: "var(--text-muted)", fontFamily: "var(--font-mono)" }}>
                             {act.project_name || "General"} · {new Date(act.recorded_at).toLocaleDateString()}
                           </span>
                         </div>
-                        <span style={{ color: "#a78bfa", fontSize: "11px", fontWeight: "700" }}>
+                        <span style={{ color: "var(--pillar-pink)", fontFamily: "var(--font-mono)", fontSize: "12px", fontWeight: "700" }}>
                           +{act.xp} XP
                         </span>
                       </div>
                     ))
                   ) : (
-                    <div style={{ color: "#666a76", fontSize: "11px", padding: "10px 0" }}>
+                    <div style={{ color: "var(--text-muted)", fontSize: "12px", padding: "10px 0" }}>
                       No recent activities recorded yet. Complete challenges or tasks to build your activity feed!
                     </div>
                   )}
@@ -370,27 +382,28 @@ function Arena() {
           {activeTab === "leaderboard" && (
             <div
               style={{
-                padding: "24px",
-                borderRadius: "10px",
-                background: "#0d0e13",
-                border: "1px solid #252832",
+                padding: "28px",
+                borderRadius: "16px",
+                background: "var(--bg-surface)",
+                border: "1.5px solid var(--border-medium)",
+                boxShadow: "var(--shadow-card)",
               }}
             >
-              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "18px" }}>
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "20px" }}>
                 <div>
-                  <h3 style={{ margin: "0 0 4px", fontSize: "16px" }}>Student Developer Rankings</h3>
-                  <p style={{ margin: 0, color: "#71717a", fontSize: "11px" }}>
+                  <h3 style={{ margin: "0 0 4px", fontSize: "20px", fontFamily: "var(--font-display)", fontWeight: "800", textTransform: "uppercase" }}>Student Developer Rankings</h3>
+                  <p style={{ margin: 0, color: "var(--text-secondary)", fontSize: "13px" }}>
                     Ranked by total earned XP and verified software contributions.
                   </p>
                 </div>
               </div>
 
-              <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
+              <div style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
                 {leaderboard.length > 0 ? (
                   leaderboard.map((student) => {
                     const isTop3 = student.position <= 3;
                     const posColor =
-                      student.position === 1 ? "#fbbf24" : student.position === 2 ? "#94a3b8" : student.position === 3 ? "#b45309" : "#71717a";
+                      student.position === 1 ? "var(--pillar-amber)" : student.position === 2 ? "var(--text-secondary)" : student.position === 3 ? "var(--pillar-amber-dark)" : "var(--text-muted)";
 
                     return (
                       <div
@@ -399,45 +412,46 @@ function Arena() {
                           display: "flex",
                           justifyContent: "space-between",
                           alignItems: "center",
-                          padding: "14px 18px",
-                          borderRadius: "8px",
-                          background: isTop3 ? "#13141d" : "#0c0d12",
-                          border: isTop3 ? "1px solid #2d2642" : "1px solid #1f2028",
+                          padding: "16px 20px",
+                          borderRadius: "12px",
+                          background: isTop3 ? "var(--bg-surface-subtle)" : "var(--bg-surface)",
+                          border: isTop3 ? "1.5px solid var(--border-strong)" : "1px solid var(--border-subtle)",
                         }}
                       >
-                        <div style={{ display: "flex", alignItems: "center", gap: "14px" }}>
-                          <span style={{ fontSize: "14px", fontWeight: "800", color: posColor, width: "24px", textAlign: "center" }}>
+                        <div style={{ display: "flex", alignItems: "center", gap: "16px" }}>
+                          <span style={{ fontFamily: "var(--font-display)", fontSize: "16px", fontWeight: "800", color: posColor, width: "26px", textAlign: "center" }}>
                             #{student.position}
                           </span>
                           <div
                             style={{
-                              width: "36px",
-                              height: "36px",
+                              width: "38px",
+                              height: "38px",
                               borderRadius: "50%",
-                              background: "#21183a",
-                              color: "#a78bfa",
+                              background: "#111216",
+                              color: "#ffffff",
                               display: "flex",
                               alignItems: "center",
                               justifyContent: "center",
-                              fontSize: "12px",
+                              fontFamily: "var(--font-display)",
+                              fontSize: "13px",
                               fontWeight: "700",
                             }}
                           >
                             {student.avatar || student.name?.[0] || "S"}
                           </div>
                           <div>
-                            <strong style={{ fontSize: "13px", color: "#f4f4f5", display: "block" }}>{student.name}</strong>
-                            <span style={{ fontSize: "10px", color: "#71717a" }}>
+                            <strong style={{ fontSize: "14px", color: "var(--text-primary)", display: "block" }}>{student.name}</strong>
+                            <span style={{ fontSize: "11px", color: "var(--text-secondary)" }}>
                               @{student.username} · {student.rank || "Student"} · {student.challenges_completed || 0} arena challenges completed
                             </span>
                           </div>
                         </div>
 
                         <div style={{ textAlign: "right" }}>
-                          <span style={{ display: "block", fontSize: "14px", fontWeight: "700", color: "#c084fc" }}>
+                          <span style={{ display: "block", fontFamily: "var(--font-mono)", fontSize: "14px", fontWeight: "700", color: "var(--pillar-pink)" }}>
                             {student.xp?.toLocaleString() || 0} XP
                           </span>
-                          <span style={{ fontSize: "10px", color: "#71717a" }}>
+                          <span style={{ fontSize: "11px", color: "var(--text-muted)", fontFamily: "var(--font-mono)" }}>
                             {student.points || 0} points
                           </span>
                         </div>
@@ -445,7 +459,7 @@ function Arena() {
                     );
                   })
                 ) : (
-                  <div style={{ padding: "20px 0", color: "#71717a", textAlign: "center", fontSize: "12px" }}>
+                  <div style={{ padding: "20px 0", color: "var(--text-muted)", textAlign: "center", fontSize: "13px" }}>
                     No leaderboard data available yet.
                   </div>
                 )}

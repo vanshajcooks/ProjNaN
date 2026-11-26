@@ -1,5 +1,6 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
+import { motion, AnimatePresence } from "framer-motion";
 import {
   LayoutDashboard,
   Bell,
@@ -8,8 +9,8 @@ import {
   MessageSquare,
   Zap,
   LogOut,
-  FolderGit2,
   Check,
+  X,
 } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 import { api } from "../api/client";
@@ -23,6 +24,7 @@ function Sidebar({ projects = [] }) {
   const [notifications, setNotifications] = useState([]);
   const [unreadCount, setUnreadCount] = useState(0);
   const [showNotifications, setShowNotifications] = useState(false);
+  const popoverRef = useRef(null);
 
   const loadNotifications = async () => {
     try {
@@ -43,6 +45,21 @@ function Sidebar({ projects = [] }) {
       return () => clearInterval(interval);
     }
   }, [user]);
+
+  // Click outside to dismiss floating notifications popover
+  useEffect(() => {
+    const handleClickOutside = (e) => {
+      if (popoverRef.current && !popoverRef.current.contains(e.target)) {
+        setShowNotifications(false);
+      }
+    };
+    if (showNotifications) {
+      document.addEventListener("mousedown", handleClickOutside);
+    }
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+    };
+  }, [showNotifications]);
 
   const handleMarkAllRead = async () => {
     try {
@@ -71,7 +88,7 @@ function Sidebar({ projects = [] }) {
         style={{ cursor: "pointer" }}
         onClick={() => navigate("/dashboard")}
       >
-        Proj<span>NaN</span>
+        PROJ<span>NaN.</span>
       </div>
 
       <nav className="dashboard-nav">
@@ -87,96 +104,87 @@ function Sidebar({ projects = [] }) {
           <span>Dashboard</span>
         </button>
 
-        <button
-          className={`dashboard-nav-item ${showNotifications ? "active" : ""}`}
-          onClick={() => setShowNotifications(!showNotifications)}
-        >
-          <span className="dashboard-nav-icon">
-            <Bell size={16} />
-          </span>
-          <span style={{ display: "flex", alignItems: "center", justifyContent: "space-between", width: "100%" }}>
-            <span>Notifications</span>
-            {unreadCount > 0 && (
-              <span
-                style={{
-                  background: "#ef4444",
-                  color: "#fff",
-                  fontSize: "9px",
-                  fontWeight: "700",
-                  padding: "1px 6px",
-                  borderRadius: "10px",
-                  marginLeft: "6px",
-                }}
-              >
-                {unreadCount}
-              </span>
-            )}
-          </span>
-        </button>
-
-        {/* NOTIFICATIONS PANEL */}
-        {showNotifications && (
-          <div
-            style={{
-              padding: "10px",
-              margin: "6px 0 12px",
-              borderRadius: "8px",
-              background: "#0c0d12",
-              border: "1px solid #232530",
-              fontSize: "11px",
-              maxHeight: "220px",
-              overflowY: "auto",
-            }}
+        {/* NOTIFICATIONS ITEM & FLOATING POPOVER */}
+        <div className="nav-popover-wrapper" ref={popoverRef} style={{ position: "relative" }}>
+          <button
+            className={`dashboard-nav-item ${showNotifications ? "active" : ""}`}
+            onClick={() => setShowNotifications(!showNotifications)}
           >
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "8px" }}>
-              <strong style={{ fontSize: "10px", color: "#a1a1aa", textTransform: "uppercase", letterSpacing: "0.5px" }}>
-                Alerts & Updates
-              </strong>
+            <span className="dashboard-nav-icon" style={{ position: "relative" }}>
+              <Bell size={16} />
               {unreadCount > 0 && (
-                <button
-                  onClick={handleMarkAllRead}
-                  style={{ background: "none", border: "none", color: "#a78bfa", fontSize: "9px", cursor: "pointer", padding: 0 }}
-                >
-                  Mark all read
-                </button>
+                <span className="alarm-indicator-dot" />
               )}
-            </div>
-
-            <div style={{ display: "flex", flexDirection: "column", gap: "6px" }}>
-              {notifications.length > 0 ? (
-                notifications.map((n) => (
-                  <div
-                    key={n.id}
-                    onClick={() => handleMarkRead(n.id)}
-                    style={{
-                      padding: "6px 8px",
-                      borderRadius: "6px",
-                      background: n.is_read ? "#111218" : "#1e1b4b33",
-                      border: `1px solid ${n.is_read ? "#1b1d24" : "#6366f140"}`,
-                      cursor: "pointer",
-                    }}
-                  >
-                    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline" }}>
-                      <strong style={{ fontSize: "10px", color: n.is_read ? "#d4d4d8" : "#e0e7ff" }}>
-                        {n.title}
-                      </strong>
-                      <span style={{ fontSize: "8px", color: "#52525b" }}>
-                        {new Date(n.created_at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
-                      </span>
-                    </div>
-                    <p style={{ margin: "2px 0 0", fontSize: "9px", color: "#71717a", lineHeight: "1.3" }}>
-                      {n.message}
-                    </p>
-                  </div>
-                ))
-              ) : (
-                <span style={{ fontSize: "10px", color: "#52525b", textAlign: "center", padding: "8px 0" }}>
-                  No notifications yet.
+            </span>
+            <span style={{ display: "flex", alignItems: "center", justifyContent: "space-between", width: "100%" }}>
+              <span>Notifications</span>
+              {unreadCount > 0 && (
+                <span className="alarm-count-badge">
+                  {unreadCount}
                 </span>
               )}
-            </div>
-          </div>
-        )}
+            </span>
+          </button>
+
+          {/* FLOATING POPOVER (DOES NOT PUSH OR DISPLACE ANY DIVS) */}
+          <AnimatePresence>
+            {showNotifications && (
+              <motion.div
+                initial={{ opacity: 0, scale: 0.95, x: 10 }}
+                animate={{ opacity: 1, scale: 1, x: 0 }}
+                exit={{ opacity: 0, scale: 0.95, x: 10 }}
+                transition={{ duration: 0.18, ease: "easeOut" }}
+                className="notifications-floating-popover"
+              >
+                <div className="popover-header">
+                  <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+                    <span className="pulse-dot"></span>
+                    <strong>ALERTS & UPDATES</strong>
+                  </div>
+                  <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
+                    {unreadCount > 0 && (
+                      <button onClick={handleMarkAllRead} className="mark-all-btn">
+                        Mark all read
+                      </button>
+                    )}
+                    <button
+                      onClick={() => setShowNotifications(false)}
+                      className="popover-close-btn"
+                      aria-label="Close notifications"
+                    >
+                      <X size={14} />
+                    </button>
+                  </div>
+                </div>
+
+                <div className="popover-list">
+                  {notifications.length > 0 ? (
+                    notifications.map((n) => (
+                      <div
+                        key={n.id}
+                        onClick={() => handleMarkRead(n.id)}
+                        className={`popover-item ${n.is_read ? "read" : "unread"}`}
+                      >
+                        <div className="popover-item-top">
+                          <strong className="popover-item-title">{n.title}</strong>
+                          <span className="popover-item-time">
+                            {new Date(n.created_at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
+                          </span>
+                        </div>
+                        <p className="popover-item-msg">{n.message}</p>
+                      </div>
+                    ))
+                  ) : (
+                    <div className="popover-empty">
+                      <span>No notifications yet</span>
+                      <small>You're all caught up!</small>
+                    </div>
+                  )}
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </div>
 
         <button
           className={`dashboard-nav-item ${isActive("/projects") ? "active" : ""}`}
@@ -264,17 +272,19 @@ function Sidebar({ projects = [] }) {
           style={{
             width: "100%",
             marginTop: "8px",
-            padding: "7px 10px",
-            border: "1px solid #27272f",
-            borderRadius: "6px",
-            background: "#12131a",
-            color: "#858995",
-            fontSize: "11px",
+            padding: "8px 10px",
+            border: "1px solid var(--border-subtle)",
+            borderRadius: "var(--radius-sm)",
+            background: "var(--bg-surface-subtle)",
+            color: "var(--text-secondary)",
+            fontSize: "12px",
+            fontWeight: "600",
             cursor: "pointer",
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
-            gap: "6px",
+            gap: "8px",
+            transition: "all 0.15s ease",
           }}
         >
           <LogOut size={13} />

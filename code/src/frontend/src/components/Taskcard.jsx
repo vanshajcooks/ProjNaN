@@ -17,13 +17,13 @@ function Taskcard({ task, onStatusChange, onSubmitEvidence, onConfirmVerificatio
   const getStatusBadge = (status) => {
     switch (status) {
       case "Completed":
-        return { bg: "rgba(34, 197, 94, 0.15)", border: "#193524", text: "#86efac" };
+        return { bg: "var(--pillar-emerald-bg)", border: "var(--pillar-emerald-border)", text: "var(--pillar-emerald-dark)" };
       case "Verification Pending":
-        return { bg: "rgba(234, 179, 8, 0.15)", border: "#4a3c10", text: "#fde047" };
+        return { bg: "var(--pillar-amber-bg)", border: "var(--pillar-amber-border)", text: "var(--pillar-amber-dark)" };
       case "In Progress":
-        return { bg: "rgba(59, 130, 246, 0.15)", border: "#1e293b", text: "#93c5fd" };
+        return { bg: "var(--pillar-cobalt-bg)", border: "var(--pillar-cobalt-border)", text: "var(--pillar-cobalt)" };
       default:
-        return { bg: "rgba(107, 114, 128, 0.15)", border: "#252832", text: "#9ca3af" };
+        return { bg: "var(--bg-surface-subtle)", border: "var(--border-subtle)", text: "var(--text-secondary)" };
     }
   };
 
@@ -33,14 +33,15 @@ function Taskcard({ task, onStatusChange, onSubmitEvidence, onConfirmVerificatio
   return (
     <div
       style={{
-        padding: "18px",
-        borderRadius: "9px",
-        background: "#0d0e13",
-        border: "1px solid #252832",
+        padding: "20px",
+        borderRadius: "var(--radius-lg)",
+        background: "var(--bg-surface)",
+        border: "1.5px solid var(--border-medium)",
+        boxShadow: "var(--shadow-card)",
         display: "flex",
         flexDirection: "column",
         gap: "12px",
-        transition: "0.2s",
+        transition: "all 0.2s ease",
       }}
     >
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
@@ -49,11 +50,12 @@ function Taskcard({ task, onStatusChange, onSubmitEvidence, onConfirmVerificatio
             style={{
               padding: "3px 8px",
               borderRadius: "4px",
-              fontSize: "8px",
+              fontSize: "9px",
               fontWeight: "700",
-              letterSpacing: "0.5px",
+              letterSpacing: "0.08em",
               textTransform: "uppercase",
-              background: "rgba(255,255,255,0.05)",
+              fontFamily: "var(--font-mono)",
+              background: "var(--bg-surface-subtle)",
               color: getPriorityColor(task.priority),
               border: `1px solid ${getPriorityColor(task.priority)}40`,
             }}
@@ -64,10 +66,11 @@ function Taskcard({ task, onStatusChange, onSubmitEvidence, onConfirmVerificatio
             style={{
               padding: "3px 8px",
               borderRadius: "4px",
-              fontSize: "8px",
-              color: "#858894",
-              background: "#13141a",
-              border: "1px solid #20222a",
+              fontSize: "9px",
+              fontFamily: "var(--font-mono)",
+              color: "var(--text-secondary)",
+              background: "var(--bg-surface-subtle)",
+              border: "1px solid var(--border-subtle)",
               textTransform: "capitalize",
             }}
           >
@@ -77,10 +80,11 @@ function Taskcard({ task, onStatusChange, onSubmitEvidence, onConfirmVerificatio
 
         <span
           style={{
-            padding: "4px 8px",
-            borderRadius: "12px",
-            fontSize: "9px",
-            fontWeight: "600",
+            padding: "4px 10px",
+            borderRadius: "var(--radius-full)",
+            fontSize: "10px",
+            fontWeight: "700",
+            fontFamily: "var(--font-mono)",
             background: statusBadge.bg,
             border: `1px solid ${statusBadge.border}`,
             color: statusBadge.text,
@@ -91,9 +95,9 @@ function Taskcard({ task, onStatusChange, onSubmitEvidence, onConfirmVerificatio
       </div>
 
       <div>
-        <h4 style={{ margin: "0 0 6px", fontSize: "14px", color: "#f3f4f6" }}>{task.title}</h4>
+        <h4 style={{ margin: "0 0 6px", fontSize: "15px", fontFamily: "var(--font-display)", fontWeight: "700", color: "var(--text-primary)" }}>{task.title}</h4>
         {task.description && (
-          <p style={{ margin: 0, fontSize: "11px", color: "#71717a", lineHeight: "1.5" }}>
+          <p style={{ margin: 0, fontSize: "12px", color: "var(--text-secondary)", lineHeight: "1.5" }}>
             {task.description}
           </p>
         )}
@@ -153,21 +157,22 @@ function Taskcard({ task, onStatusChange, onSubmitEvidence, onConfirmVerificatio
           display: "flex",
           justifyContent: "space-between",
           alignItems: "center",
-          paddingTop: "10px",
-          borderTop: "1px solid #1f2028",
+          paddingTop: "12px",
+          borderTop: "1px solid var(--border-subtle)",
           marginTop: "auto",
         }}
       >
-        <div style={{ display: "flex", alignItems: "center", gap: "6px" }}>
+        <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
           <div
             style={{
-              width: "22px",
-              height: "22px",
+              width: "24px",
+              height: "24px",
               borderRadius: "50%",
-              background: "#21183a",
-              color: "#a78bfa",
-              fontSize: "8px",
+              background: "#111216",
+              color: "#ffffff",
+              fontSize: "9px",
               fontWeight: "700",
+              fontFamily: "var(--font-display)",
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
@@ -175,7 +180,7 @@ function Taskcard({ task, onStatusChange, onSubmitEvidence, onConfirmVerificatio
           >
             {task.assigned_to_avatar || "U"}
           </div>
-          <span style={{ fontSize: "10px", color: "#858894" }}>
+          <span style={{ fontSize: "11px", color: "var(--text-secondary)" }}>
             {task.assigned_to_name || "Unassigned"}
           </span>
         </div>

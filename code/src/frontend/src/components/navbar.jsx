@@ -3,23 +3,24 @@ import { Link } from "react-router-dom";
 function Navbar() {
   return (
     <nav className="navbar">
-      <Link to="/" className="logo">
-        Proj<span>NaN</span>
+      <Link to="/" className="navbar-logo">
+        PROJ<span>NaN.</span>
       </Link>
 
       <div className="nav-links">
-        <a href="#features">Features</a>
-        <a href="#how-it-works">How It Works</a>
-        <a href="#community">Community</a>
+        <a href="#how-it-sorts">§ 01: HOW IT BUILDS</a>
+        <a href="#pipeline">§ 02: PIPELINE</a>
+        <a href="#accountability">§ 03: ZERO FREE-RIDERS</a>
+        <a href="#architecture">§ 04: ARCHITECTURE</a>
       </div>
 
       <div className="nav-actions">
-        <Link to="/login" className="login-link">
-          Log in
+        <Link to="/login" className="nav-login-pill">
+          Sign in
         </Link>
 
-        <Link to="/register" className="nav-signup">
-          Get Started
+        <Link to="/register" className="nav-signup-pill">
+          Start Building →
         </Link>
       </div>
     </nav>

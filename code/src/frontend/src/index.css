@@ -1,3 +1,78 @@
+/* ========================================================
+   PROJNAN GLOBAL DESIGN SYSTEM & TOKENS
+   Aesthetic: Obsidian High-End Dark + Developer Matrix
+   ======================================================== */
+
+:root {
+  /* Typography */
+  --font-display: "Geist", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-sans: "Geist", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "Geist Mono", "JetBrains Mono", "SF Mono", Consolas, monospace;
+  --font-pixel: "Silkscreen", "Press Start 2P", monospace;
+
+  /* Theme Canvas & Surfaces (Obsidian High-End Dark) */
+  --bg-canvas: #090a0f;
+  --bg-surface: #10121a;
+  --bg-surface-subtle: #161925;
+  --bg-surface-muted: #1c2030;
+  --bg-surface-hover: #22273d;
+
+  /* Text & Ink */
+  --text-primary: #f8fafc;
+  --text-secondary: #94a3b8;
+  --text-muted: #64748b;
+  --text-inverse: #090a0f;
+
+  /* Hairline Borders */
+  --border-subtle: #1e2235;
+  --border-medium: #2a304a;
+  --border-strong: #3e466b;
+
+  /* The 4 Telemetry Pillars in Dark Theme */
+  --pillar-amber: #f59e0b;
+  --pillar-amber-dark: #d97706;
+  --pillar-amber-bg: rgba(245, 158, 11, 0.12);
+  --pillar-amber-border: rgba(245, 158, 11, 0.35);
+
+  --pillar-emerald: #10b981;
+  --pillar-emerald-dark: #059669;
+  --pillar-emerald-bg: rgba(16, 185, 129, 0.12);
+  --pillar-emerald-border: rgba(16, 185, 129, 0.35);
+
+  --pillar-cobalt: #3b82f6;
+  --pillar-cobalt-dark: #2563eb;
+  --pillar-cobalt-bg: rgba(59, 130, 246, 0.12);
+  --pillar-cobalt-border: rgba(59, 130, 246, 0.35);
+
+  --pillar-pink: #f43f5e;
+  --pillar-pink-dark: #e11d48;
+  --pillar-pink-pastel: rgba(244, 63, 94, 0.12);
+  --pillar-pink-bg: rgba(244, 63, 94, 0.1);
+  --pillar-pink-border: rgba(244, 63, 94, 0.35);
+
+  /* Dark Matrix Hero & Card Accents */
+  --bg-dark-hero: #07080d;
+  --bg-dark-card: #0e1017;
+  --border-dark: #1b1e2c;
+  --text-dark-primary: #f8fafc;
+  --text-dark-secondary: #94a3b8;
+
+  /* Component Tokens */
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+  --radius-xl: 24px;
+  --radius-full: 9999px;
+
+  --shadow-subtle: 0 1px 3px rgba(0, 0, 0, 0.3), 0 1px 2px rgba(0, 0, 0, 0.2);
+  --shadow-card: 0 4px 20px -2px rgba(0, 0, 0, 0.5), 0 2px 8px -1px rgba(0, 0, 0, 0.3);
+  --shadow-elevated: 0 16px 36px -4px rgba(0, 0, 0, 0.7), 0 6px 14px -2px rgba(0, 0, 0, 0.4);
+}
+
+* {
+  box-sizing: border-box;
+}
+
 html,
 body,
 #root {
@@ -7,8 +82,49 @@ body,
 
 html {
   scroll-behavior: smooth;
+  color-scheme: dark;
 }
 
 body {
   margin: 0;
+  font-family: var(--font-sans);
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--font-display);
+  letter-spacing: -0.03em;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+code, pre, .font-mono {
+  font-family: var(--font-mono);
+}
+
+/* Custom Sleek Scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--bg-canvas);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--border-medium);
+  border-radius: var(--radius-full);
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--border-strong);
+}
+
+::selection {
+  background: var(--pillar-pink);
+  color: #ffffff;
 }

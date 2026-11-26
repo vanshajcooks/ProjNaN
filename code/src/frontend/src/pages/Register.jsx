@@ -74,8 +74,8 @@ function Register() {
   return (
     <div className="auth-page">
       <div className="auth-left">
-        <Link to="/" className="logo">
-          Proj<span>NaN</span>
+        <Link to="/" className="navbar-logo">
+          PROJ<span>NaN.</span>
         </Link>
 
         <div className="auth-message">

@@ -324,10 +324,11 @@ function Project() {
           {/* PROJECT HEADER */}
           <div
             style={{
-              padding: "28px",
-              borderRadius: "12px",
-              background: "#0d0e13",
-              border: "1px solid #252832",
+              padding: "32px",
+              borderRadius: "16px",
+              background: "var(--bg-surface)",
+              border: "1.5px solid var(--border-medium)",
+              boxShadow: "var(--shadow-card)",
               marginBottom: "28px",
             }}
           >
@@ -335,32 +336,34 @@ function Project() {
               <div>
                 <span
                   style={{
-                    color: "#8b5cf6",
-                    fontSize: "9px",
+                    color: "var(--pillar-cobalt)",
+                    fontFamily: "var(--font-mono)",
+                    fontSize: "11px",
                     fontWeight: "700",
-                    letterSpacing: "1.5px",
+                    letterSpacing: "0.1em",
                     textTransform: "uppercase",
                   }}
                 >
                   {project.class_name} · {project.team_name}
                 </span>
-                <h1 style={{ fontSize: "28px", margin: "8px 0 10px", letterSpacing: "-0.5px" }}>
+                <h1 style={{ fontSize: "32px", fontFamily: "var(--font-display)", fontWeight: "800", color: "var(--text-primary)", margin: "8px 0 10px", letterSpacing: "-0.04em" }}>
                   {project.name}
                 </h1>
-                <p style={{ color: "#71717a", fontSize: "12px", margin: 0, maxWidth: "680px" }}>
+                <p style={{ color: "var(--text-secondary)", fontSize: "14px", margin: 0, maxWidth: "680px", lineHeight: "1.6" }}>
                   {project.description}
                 </p>
               </div>
 
               <span
                 style={{
-                  padding: "6px 12px",
-                  borderRadius: "20px",
-                  fontSize: "9px",
+                  padding: "6px 14px",
+                  borderRadius: "var(--radius-full)",
+                  fontFamily: "var(--font-mono)",
+                  fontSize: "10px",
                   fontWeight: "700",
-                  background: "#101a16",
-                  color: "#34d399",
-                  border: "1px solid #1d3c31",
+                  background: "var(--pillar-emerald-bg)",
+                  color: "var(--pillar-emerald-dark)",
+                  border: "1px solid var(--pillar-emerald-border)",
                 }}
               >
                 ● {project.status?.toUpperCase()}
@@ -1527,11 +1530,11 @@ function Project() {
                   marginBottom: "14px",
                 }}
               >
-                <option value="5">★★★★★ - Excellent (5)</option>
-                <option value="4">★★★★☆ - Good (4)</option>
-                <option value="3">★★★☆☆ - Satisfactory (3)</option>
-                <option value="2">★★☆☆☆ - Needs Improvement (2)</option>
-                <option value="1">★☆☆☆☆ - Action Required (1)</option>
+                <option value="5">Score: 5/5 — Excellent</option>
+                <option value="4">Score: 4/5 — Good</option>
+                <option value="3">Score: 3/5 — Satisfactory</option>
+                <option value="2">Score: 2/5 — Needs Improvement</option>
+                <option value="1">Score: 1/5 — Action Required</option>
               </select>
 
               <label>Evaluation Comment *</label>

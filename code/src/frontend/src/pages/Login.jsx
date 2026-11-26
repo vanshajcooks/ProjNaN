@@ -87,8 +87,8 @@ function Login() {
 
       <div className="auth-left">
 
-        <Link to="/" className="logo">
-          Proj<span>NaN</span>
+        <Link to="/" className="navbar-logo">
+          PROJ<span>NaN.</span>
         </Link>
 
         <div className="auth-message">
@@ -162,13 +162,13 @@ function Login() {
 
               <button
                 type="button"
+                className="forgot-btn"
                 onClick={() => {
                   setShowForgotModal(true);
                   setForgotError("");
                   setForgotMsg("");
                   setResetStep(1);
                 }}
-                style={{ background: "none", border: "none", color: "#a78bfa", fontSize: "11px", cursor: "pointer", textDecoration: "underline" }}
               >
                 Forgot password?
               </button>
