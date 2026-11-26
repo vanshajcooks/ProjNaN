@@ -1,8 +1,6 @@
 # 🌐 ProjNaN — Collaborative Developer Web Platform
 
-<p align="center">
-  <img src="./assets/hero.png" alt="ProjNaN Platform Hero" width="760" style="border-radius: 14px; box-shadow: 0 16px 48px rgba(124, 58, 237, 0.28);" />
-</p>
+
 
 <p align="center">
   <strong>"Build ideas. Build together. Grow your developer reputation."</strong>
@@ -235,7 +233,7 @@ C:\Projects\SE2\ProjNan\
 ## 🚀 Getting Started & Local Development
 
 ### Prerequisites
-- **Node.js**: `v20.x` or later (LTS recommended)
+- **Node.js**: `v22.5.0` or later (`v22.x` LTS recommended — required for built-in `node:sqlite`)
 - **npm**: `v10.x` or later
 
 ### 1. Launch the Frontend Website Standalone
@@ -264,12 +262,14 @@ Open two terminal windows:
 ```bash
 # Terminal 1: Start Backend API (Port 5000)
 cd code/src/backend
+cp -n .env.example .env    # Ensure .env exists
 npm install
-npm run dev
+npm run dev               # Automatically runs migrations and starts on port 5000
 
 # Terminal 2: Start Frontend Website (Port 5173)
 cd code/src/frontend
-npm run dev
+npm install
+npm run dev               # Starts Vite dev server on port 5173
 ```
 
 The website's `vite.config.js` automatically proxies all `/api` requests directly to `http://localhost:5000`.

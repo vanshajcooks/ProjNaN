@@ -146,7 +146,7 @@ Figure~\ref{fig:data_overview} presents the relational data overview. A \texttt{
 ProjNaN is designed to run efficiently on standard computer laboratory infrastructure without requiring proprietary enterprise hardware:
 \begin{itemize}
     \item \textbf{Client Environment}: Modern web browsers supporting HTML5, CSS3, ES6+, and the Fetch API (Google Chrome, Mozilla Firefox, Apple Safari, Microsoft Edge).
-    \item \textbf{Server Runtime}: Node.js active Long Term Support (LTS) runtime (\texttt{v20+} or \texttt{v24+}) executing native ECMAScript Modules (ESM).
+    \item \textbf{Server Runtime}: Node.js active Long Term Support (LTS) runtime (\texttt{v22+} or \texttt{v24+}) executing native ECMAScript Modules (ESM).
     \item \textbf{Persistence Layer}: Embedded SQLite relational database using the built-in Node.js \texttt{node:sqlite} module with Write-Ahead Logging (\texttt{PRAGMA journal\_mode = WAL}) and foreign key enforcement enabled.
     \item \textbf{External Network Dependencies}: Outbound HTTPS port 443 connectivity to the GitHub REST API (\texttt{https://api.github.com}) for telemetry synchronization.
 \end{itemize}
