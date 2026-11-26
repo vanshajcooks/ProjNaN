@@ -163,7 +163,7 @@ function Tasks() {
                 alignItems: "center",
                 gap: "6px",
                 padding: "8px 16px",
-                borderRadius: "var(--radius-full)",
+                borderRadius: "8px",
                 border: "1.5px solid",
                 borderColor: scope === "my" ? "var(--text-primary)" : "var(--border-medium)",
                 background: scope === "my" ? "var(--text-primary)" : "var(--bg-surface)",
@@ -184,7 +184,7 @@ function Tasks() {
                 alignItems: "center",
                 gap: "6px",
                 padding: "8px 16px",
-                borderRadius: "var(--radius-full)",
+                borderRadius: "8px",
                 border: "1.5px solid",
                 borderColor: scope === "all" ? "var(--text-primary)" : "var(--border-medium)",
                 background: scope === "all" ? "var(--text-primary)" : "var(--bg-surface)",
@@ -226,7 +226,7 @@ function Tasks() {
                 onClick={() => setActiveTab(tab.id)}
                 style={{
                   padding: "6px 14px",
-                  borderRadius: "var(--radius-full)",
+                  borderRadius: "6px",
                   border: "1px solid",
                   borderColor: activeTab === tab.id ? "var(--border-strong)" : "var(--border-subtle)",
                   background: activeTab === tab.id ? "var(--bg-surface-subtle)" : "transparent",

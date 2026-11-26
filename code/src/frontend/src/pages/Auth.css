@@ -83,12 +83,12 @@
 .auth-message h1 {
   margin: 0;
   font-family: var(--font-display);
-  font-size: clamp(40px, 4.2vw, 62px);
-  line-height: 0.95;
-  letter-spacing: -0.04em;
+  font-size: clamp(38px, 4vw, 56px);
+  line-height: 1.08;
+  letter-spacing: -0.035em;
   font-weight: 800;
   color: #ffffff;
-  text-transform: uppercase;
+  text-transform: none;
 }
 
 .auth-message h1 span {
@@ -235,21 +235,59 @@
 .checkbox-label {
   display: inline-flex;
   align-items: center;
-  gap: 9px;
+  gap: 10px;
   color: var(--text-secondary);
   cursor: pointer;
+  font-family: var(--font-sans);
   font-size: 13px;
+  font-weight: 500;
   user-select: none;
   line-height: 1;
+  text-transform: none;
 }
 
 .checkbox-label input[type="checkbox"] {
-  width: 16px;
-  height: 16px;
+  appearance: none;
+  -webkit-appearance: none;
+  width: 17px;
+  height: 17px;
   margin: 0;
   cursor: pointer;
-  accent-color: var(--pillar-pink);
+  border: 1.5px solid var(--border-strong);
   border-radius: 4px;
+  background: var(--bg-surface-subtle);
+  display: grid;
+  place-content: center;
+  flex-shrink: 0;
+  transition: all 0.15s ease;
+}
+
+.checkbox-label input[type="checkbox"]::before {
+  content: "";
+  width: 9px;
+  height: 9px;
+  transform: scale(0);
+  transition: 120ms transform ease-in-out;
+  box-shadow: inset 1em 1em var(--pillar-pink);
+  transform-origin: center;
+  clip-path: polygon(14% 44%, 0 65%, 50% 100%, 100% 16%, 80% 0%, 43% 62%);
+}
+
+.checkbox-label input[type="checkbox"]:checked {
+  border-color: var(--pillar-pink);
+  background: rgba(244, 63, 94, 0.15);
+}
+
+.checkbox-label input[type="checkbox"]:checked::before {
+  transform: scale(1);
+}
+
+.checkbox-label:hover input[type="checkbox"] {
+  border-color: #cbd5e1;
+}
+
+.checkbox-label:hover span {
+  color: var(--text-primary);
 }
 
 .forgot-btn {
@@ -274,32 +312,35 @@
 
 .auth-button {
   width: 100%;
-  height: 46px;
+  height: 44px;
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
-  border: none;
-  border-radius: var(--radius-full);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 8px;
   background: #ffffff;
   color: #090a0f;
   font-family: var(--font-sans);
   font-size: 13.5px;
-  font-weight: 700;
+  font-weight: 600;
   cursor: pointer;
-  transition: all 0.2s ease;
-  box-shadow: 0 0 20px rgba(255, 255, 255, 0.12);
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8), 0 2px 8px rgba(0, 0, 0, 0.4);
 }
 
 .auth-button:hover:not(:disabled) {
-  background: #f1f5f9;
+  background: #e2e8f0;
+  color: #020617;
   transform: translateY(-1px);
-  box-shadow: 0 0 28px rgba(255, 255, 255, 0.25);
+  border-color: rgba(255, 255, 255, 0.6);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 1), 0 4px 14px rgba(255, 255, 255, 0.22);
 }
 
 .auth-button:disabled {
   opacity: 0.6;
   cursor: not-allowed;
+  transform: none;
 }
 
 .auth-divider {
@@ -332,20 +373,33 @@
   align-items: center;
   justify-content: center;
   gap: 10px;
-  border: 1.5px solid var(--border-medium);
-  border-radius: var(--radius-full);
-  background: var(--bg-surface-subtle);
+  border: 1px solid var(--border-medium);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.03);
   color: var(--text-primary);
   font-family: var(--font-sans);
   font-size: 13.5px;
   font-weight: 600;
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .github-button:hover {
-  background: var(--bg-surface-hover);
-  border-color: var(--border-strong);
+  background: rgba(59, 130, 246, 0.08);
+  border-color: var(--pillar-cobalt);
+  color: #ffffff;
+  transform: translateY(-1px);
+  box-shadow: 0 0 16px rgba(59, 130, 246, 0.25);
+}
+
+.github-button svg {
+  transition: transform 0.2s ease, color 0.2s ease;
+  color: var(--text-secondary);
+}
+
+.github-button:hover svg {
+  transform: scale(1.08);
+  color: #60a5fa;
 }
 
 .auth-footer {

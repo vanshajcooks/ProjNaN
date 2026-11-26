@@ -162,7 +162,7 @@ function Arena() {
               onClick={() => setActiveTab("challenges")}
               style={{
                 padding: "8px 18px",
-                borderRadius: "var(--radius-full)",
+                borderRadius: "8px",
                 border: "1.5px solid",
                 borderColor: activeTab === "challenges" ? "var(--text-primary)" : "var(--border-medium)",
                 background: activeTab === "challenges" ? "var(--text-primary)" : "var(--bg-surface)",
@@ -184,7 +184,7 @@ function Arena() {
               onClick={() => setActiveTab("leaderboard")}
               style={{
                 padding: "8px 18px",
-                borderRadius: "var(--radius-full)",
+                borderRadius: "8px",
                 border: "1.5px solid",
                 borderColor: activeTab === "leaderboard" ? "var(--text-primary)" : "var(--border-medium)",
                 background: activeTab === "leaderboard" ? "var(--text-primary)" : "var(--bg-surface)",
@@ -206,7 +206,7 @@ function Arena() {
               onClick={() => setActiveTab("achievements")}
               style={{
                 padding: "8px 18px",
-                borderRadius: "var(--radius-full)",
+                borderRadius: "8px",
                 border: "1.5px solid",
                 borderColor: activeTab === "achievements" ? "var(--text-primary)" : "var(--border-medium)",
                 background: activeTab === "achievements" ? "var(--text-primary)" : "var(--bg-surface)",
@@ -285,7 +285,7 @@ function Arena() {
                             style={{
                               width: "100%",
                               padding: "10px",
-                              borderRadius: "var(--radius-full)",
+                              borderRadius: "6px",
                               background: "var(--pillar-emerald-bg)",
                               border: "1px solid var(--pillar-emerald-border)",
                               color: "var(--pillar-emerald-dark)",

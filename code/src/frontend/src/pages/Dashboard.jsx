@@ -392,10 +392,17 @@ function Dashboard() {
           {/* WELCOME */}
           <section className="welcome-section">
             <div>
-              <div className="welcome-label">{todayStr}</div>
-              <h1 style={{ display: "flex", alignItems: "center", gap: "10px", flexWrap: "wrap" }}>
+              <div className="welcome-status-pill">
+                <span className="welcome-status-dot" />
+                <span>Live Sprint Cycle · Week 4</span>
+                <span className="welcome-status-sep">•</span>
+                <span>{new Date().toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" })}</span>
+              </div>
+              <h1 className="welcome-heading">
                 <span>Welcome back, {user?.name?.split(" ")[0] || "Developer"}</span>
-                <Sparkles size={22} color="#a78bfa" />
+                <span className="welcome-role-badge">
+                  {user?.role === "teacher" ? "Faculty Advisor" : user?.rank || "Staff Architect"}
+                </span>
               </h1>
               <p className="welcome-description">
                 {user?.role === "teacher"
@@ -404,31 +411,28 @@ function Dashboard() {
               </p>
             </div>
 
-            <div style={{ display: "flex", gap: "10px", flexWrap: "wrap" }}>
+            <div className="welcome-actions">
               {user?.role === "teacher" ? (
                 <>
                   <button
                     className="secondary-button"
-                    style={{ fontSize: "11px", padding: "10px 14px", display: "inline-flex", alignItems: "center", gap: "5px" }}
                     onClick={() => setShowCreateClassModal(true)}
                   >
-                    <Plus size={13} />
+                    <Plus size={14} />
                     <span>Create Class</span>
                   </button>
                   <button
                     className="secondary-button"
-                    style={{ fontSize: "11px", padding: "10px 14px", display: "inline-flex", alignItems: "center", gap: "5px" }}
                     onClick={() => setShowCreateTeamModal(true)}
                   >
-                    <Plus size={13} />
+                    <Plus size={14} />
                     <span>Create Team</span>
                   </button>
                   <button
                     className="create-project-button"
-                    style={{ display: "inline-flex", alignItems: "center", gap: "5px" }}
                     onClick={() => handleOpenCreateProjectModal()}
                   >
-                    <Plus size={13} />
+                    <Plus size={14} />
                     <span>Create Project</span>
                   </button>
                 </>
@@ -436,17 +440,15 @@ function Dashboard() {
                 <>
                   <button
                     className="secondary-button"
-                    style={{ fontSize: "11px", padding: "10px 14px" }}
                     onClick={() => setShowJoinModal(true)}
                   >
                     Join Class
                   </button>
                   <button
                     className="create-project-button"
-                    style={{ display: "inline-flex", alignItems: "center", gap: "5px" }}
                     onClick={() => handleOpenCreateProjectModal()}
                   >
-                    <Plus size={13} />
+                    <Plus size={14} />
                     <span>Create Project</span>
                   </button>
                 </>
@@ -456,25 +458,29 @@ function Dashboard() {
 
           {/* STATS */}
           <section className="stats-grid">
-            <div className="stat-card">
+            <div className="stat-card stat-card-amber">
+              <div className="stat-ambient-glow" />
               <div className="stat-top">
-                <span className="stat-icon">
-                  <Zap size={18} color="#a78bfa" />
-                </span>
-                <span className="stat-change">
+                <div className="stat-icon-wrapper icon-amber">
+                  <Zap size={16} />
+                </div>
+                <span className="stat-change badge-amber">
+                  <TrendingUp size={11} className="inline-stat-icon" />
                   {stats.weeklyXpText || (stats.weeklyXp > 0 ? `+${stats.weeklyXp} this week` : "0 this week")}
                 </span>
               </div>
               <h3 className="stat-value">{stats.totalXp?.toLocaleString() || 0}</h3>
-              <div className="stat-label">Total XP</div>
+              <div className="stat-label">Total Verified XP</div>
             </div>
 
-            <div className="stat-card">
+            <div className="stat-card stat-card-emerald">
+              <div className="stat-ambient-glow" />
               <div className="stat-top">
-                <span className="stat-icon">
-                  <Trophy size={18} color="#f59e0b" />
-                </span>
-                <span className="stat-change">
+                <div className="stat-icon-wrapper icon-emerald">
+                  <Trophy size={16} />
+                </div>
+                <span className="stat-change badge-emerald">
+                  <TrendingUp size={11} className="inline-stat-icon" />
                   {stats.weeklyPointsText || (stats.weeklyPoints > 0 ? `+${stats.weeklyPoints} pts this week` : "0 pts this week")}
                 </span>
               </div>
@@ -482,26 +488,32 @@ function Dashboard() {
               <div className="stat-label">Contribution Points</div>
             </div>
 
-            <div className="stat-card">
+            <div className="stat-card stat-card-cobalt">
+              <div className="stat-ambient-glow" />
               <div className="stat-top">
-                <span className="stat-icon">
-                  <FolderKanban size={18} color="#60a5fa" />
+                <div className="stat-icon-wrapper icon-cobalt">
+                  <FolderKanban size={16} />
+                </div>
+                <span className="stat-change badge-cobalt">
+                  {stats.activeProjectCount ?? projects.length} active
                 </span>
-                <span className="stat-change">{stats.activeProjectCount ?? projects.length} active</span>
               </div>
               <h3 className="stat-value">{stats.projectCount ?? projects.length}</h3>
-              <div className="stat-label">Projects</div>
+              <div className="stat-label">Squad Workspaces</div>
             </div>
 
-            <div className="stat-card">
+            <div className="stat-card stat-card-pink">
+              <div className="stat-ambient-glow" />
               <div className="stat-top">
-                <span className="stat-icon">
-                  <TrendingUp size={18} color="#4ade80" />
+                <div className="stat-icon-wrapper icon-pink">
+                  <TrendingUp size={16} />
+                </div>
+                <span className="stat-change badge-pink">
+                  {stats.communityTier || "Top 1% Class"}
                 </span>
-                <span className="stat-change">{stats.communityTier || "Active Member"}</span>
               </div>
               <h3 className="stat-value">{stats.communityRank || "#1"}</h3>
-              <div className="stat-label">Community Rank</div>
+              <div className="stat-label">Cohort Ranking</div>
             </div>
           </section>
 
@@ -672,12 +684,16 @@ function Dashboard() {
           <section className="dashboard-section">
             <div className="section-header-dashboard">
               <div>
-                <h2>Your Projects</h2>
-                <p>Projects you are currently working on.</p>
+                <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
+                  <h2>Your Projects</h2>
+                  <span className="section-count-badge">{projects.length}</span>
+                </div>
+                <p>Projects you are currently collaborating on.</p>
               </div>
-              <span className="view-all" onClick={() => navigate("/projects")}>
-                View all →
-              </span>
+              <button className="view-all-btn" onClick={() => navigate("/projects")}>
+                <span>View all ({projects.length})</span>
+                <ArrowRight size={13} />
+              </button>
             </div>
 
             <div className="project-grid">
@@ -693,29 +709,32 @@ function Dashboard() {
                     <div
                       key={project.id}
                       className="dashboard-project-card"
-                      style={{ cursor: "pointer" }}
                       onClick={() => navigate(`/projects/${project.id}`)}
                     >
                       <div className="project-card-top">
                         <div className="project-card-icon">{initials}</div>
                         <div className="project-status">
                           <span className="project-status-dot"></span>
-                          {project.status?.toUpperCase() || "ACTIVE"}
+                          <span>{project.status?.toUpperCase() || "ACTIVE"}</span>
                         </div>
                       </div>
 
                       <h3>{project.name}</h3>
-                      <p>{project.description}</p>
+                      <p>{project.description || "Active collaboration workspace with git telemetry sync."}</p>
 
                       <div className="project-tags">
-                        {project.tags?.map((t, i) => (
-                          <span key={i}>{t}</span>
-                        ))}
+                        {project.tags && project.tags.length > 0 ? (
+                          project.tags.map((t, i) => (
+                            <span key={i} className="project-tag-pill">{t}</span>
+                          ))
+                        ) : (
+                          <span className="project-tag-pill">Engineering</span>
+                        )}
                       </div>
 
                       <div className="project-progress">
                         <div className="project-progress-header">
-                          <span>Project Progress</span>
+                          <span>Sprint Delivery</span>
                           <strong>{project.progress || 0}%</strong>
                         </div>
                         <div className="project-progress-bar">

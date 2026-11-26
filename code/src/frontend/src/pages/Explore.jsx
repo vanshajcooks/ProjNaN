@@ -79,9 +79,9 @@ function Explore() {
               onChange={(e) => setSearch(e.target.value)}
               style={{
                 width: "100%",
-                height: "46px",
+                height: "44px",
                 padding: "0 16px 0 42px",
-                borderRadius: "var(--radius-full)",
+                borderRadius: "8px",
                 background: "var(--bg-surface)",
                 border: "1.5px solid var(--border-medium)",
                 color: "var(--text-primary)",

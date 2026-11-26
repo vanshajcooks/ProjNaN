@@ -11,6 +11,7 @@ import {
   LogOut,
   Check,
   X,
+  ArrowRight,
 } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 import { api } from "../api/client";
@@ -227,29 +228,45 @@ function Sidebar({ projects = [] }) {
         </button>
 
         {projects && projects.length > 0 && (
-          <>
-            <div className="dashboard-nav-title">YOUR PROJECTS</div>
-            {projects.map((p) => {
-              const initials = p.name
-                .split(" ")
-                .map((w) => w[0])
-                .join("")
-                .substring(0, 2)
-                .toUpperCase();
-              return (
-                <button
-                  key={p.id}
-                  className={`dashboard-nav-item ${
-                    location.pathname === `/projects/${p.id}` ? "active" : ""
-                  }`}
-                  onClick={() => navigate(`/projects/${p.id}`)}
-                >
-                  <span className="dashboard-nav-icon" style={{ fontSize: "10px", fontWeight: "700" }}>{initials}</span>
-                  <span>{p.name}</span>
-                </button>
-              );
-            })}
-          </>
+          <div className="sidebar-projects-section">
+            <div className="dashboard-nav-title sidebar-projects-header">
+              <span>YOUR PROJECTS</span>
+              <span className="sidebar-project-badge">{projects.length}</span>
+            </div>
+            <div className="sidebar-projects-list">
+              {projects.slice(0, 5).map((p) => {
+                const initials = p.name
+                  .split(" ")
+                  .map((w) => w[0])
+                  .join("")
+                  .substring(0, 2)
+                  .toUpperCase();
+                return (
+                  <button
+                    key={p.id}
+                    className={`dashboard-nav-item ${
+                      location.pathname === `/projects/${p.id}` ? "active" : ""
+                    }`}
+                    onClick={() => navigate(`/projects/${p.id}`)}
+                    title={p.name}
+                  >
+                    <span className="dashboard-nav-icon sidebar-project-initials">{initials}</span>
+                    <span className="sidebar-project-name">{p.name}</span>
+                  </button>
+                );
+              })}
+            </div>
+            {projects.length > 5 && (
+              <button
+                className="sidebar-view-all-projects-btn"
+                onClick={() => navigate("/projects")}
+                title="Browse and search all projects"
+              >
+                <span>View all ({projects.length})</span>
+                <ArrowRight size={12} />
+              </button>
+            )}
+          </div>
         )}
       </nav>
 
