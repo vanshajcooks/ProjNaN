@@ -315,9 +315,10 @@ function Arena() {
               <div
                 style={{
                   display: "grid",
-                  gridTemplateColumns: "repeat(auto-fill, minmax(280px, 1fr))",
-                  gap: "16px",
+                  gridTemplateColumns: "repeat(auto-fill, minmax(300px, 1fr))",
+                  gap: "20px",
                   marginBottom: "36px",
+                  alignItems: "stretch",
                 }}
               >
                 {loading ? (
@@ -327,7 +328,7 @@ function Arena() {
                     <div
                       key={c.id}
                       style={{
-                        padding: "24px",
+                        padding: "22px 24px",
                         borderRadius: "14px",
                         background: "var(--bg-surface)",
                         border: c.user_status === "completed" ? "1.5px solid var(--pillar-emerald)" : (c.user_status === "accepted" ? "1.5px solid var(--pillar-cobalt)" : "1.5px solid var(--border-medium)"),
@@ -335,10 +336,12 @@ function Arena() {
                         display: "flex",
                         flexDirection: "column",
                         justifyContent: "space-between",
+                        gap: "20px",
+                        boxSizing: "border-box",
                       }}
                     >
                       <div>
-                        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "12px" }}>
+                        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "10px", marginBottom: "14px" }}>
                           <span
                             style={{
                               padding: "4px 8px",
@@ -375,18 +378,19 @@ function Arena() {
                             )}
                           </div>
                         </div>
-                        <h3 style={{ margin: "0 0 6px", fontSize: "17px", fontFamily: "var(--font-display)", fontWeight: "700", color: "var(--text-primary)" }}>{c.title}</h3>
-                        <p style={{ margin: 0, color: "var(--text-secondary)", fontSize: "12px", lineHeight: "1.5" }}>
+                        <h3 style={{ margin: "0 0 8px", fontSize: "17px", fontFamily: "var(--font-display)", fontWeight: "700", color: "var(--text-primary)", lineHeight: "1.3" }}>{c.title}</h3>
+                        <p style={{ margin: 0, color: "var(--text-secondary)", fontSize: "12.5px", lineHeight: "1.55" }}>
                           {c.description}
                         </p>
                       </div>
 
-                      <div style={{ marginTop: "22px" }}>
+                      <div>
                         {c.user_status === "completed" ? (
                           <div
                             style={{
                               width: "100%",
-                              padding: "10px",
+                              boxSizing: "border-box",
+                              padding: "10px 12px",
                               borderRadius: "6px",
                               background: "var(--pillar-emerald-bg)",
                               border: "1px solid var(--pillar-emerald-border)",

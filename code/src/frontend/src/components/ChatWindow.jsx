@@ -19,8 +19,9 @@ import { api } from "../api/client";
 function ChatWindow() {
   const navigate = useNavigate();
   const { user } = useAuth();
-  const [, setProjects] = useState([]);
+  const [projects, setProjects] = useState([]);
   const [selectedProject, setSelectedProject] = useState(null);
+  const [projectMembers, setProjectMembers] = useState([]);
   const [channels, setChannels] = useState([]);
   const [activeChannel, setActiveChannel] = useState(null);
   const [messages, setMessages] = useState([]);
@@ -66,9 +67,19 @@ function ChatWindow() {
     });
   }, []);
 
-  // Load channels when selectedProject changes
+  // Load channels and real project members when selectedProject changes
   useEffect(() => {
     if (!selectedProject) return;
+
+    api.projects.getById(selectedProject.id)
+      .then((res) => {
+        if (res.success && res.data?.members) {
+          setProjectMembers(res.data.members);
+        } else {
+          setProjectMembers([]);
+        }
+      })
+      .catch(() => setProjectMembers([]));
 
     api.chat.getChannels(selectedProject.id)
       .then((res) => {
@@ -150,7 +161,7 @@ function ChatWindow() {
     }
 
     const token = localStorage.getItem("projnan_token") || localStorage.getItem("token");
-    const baseUrl = import.meta.env.VITE_API_URL || "http://localhost:5000/api";
+    const baseUrl = import.meta.env.VITE_API_URL || "/api";
     const sseUrl = `${baseUrl}/chat/channels/${activeChannel.id}/stream?token=${encodeURIComponent(token || "")}`;
 
     const eventSource = new EventSource(sseUrl);
@@ -244,6 +255,8 @@ function ChatWindow() {
         await api.chat.sendMessage(activeChannel.id, text.trim());
       } catch (err) {
         console.error("Failed to persist message:", err);
+        setMessages((prev) => prev.filter((m) => m.id !== tempMsg.id));
+        alert(err.message || "Failed to send message.");
       }
     }
   };
@@ -272,12 +285,16 @@ function ChatWindow() {
     }
   };
 
-  const members = [
-    { name: user?.name || "Aryan", role: "You", initials: user?.avatar || "AT", online: true },
-    { name: "Rahul", role: "Backend Developer", initials: "RK", online: true },
-    { name: "Priya", role: "Frontend Developer", initials: "PS", online: true },
-    { name: "Karan", role: "AI/ML Developer", initials: "KA", online: false },
-  ];
+  const members = projectMembers.length > 0
+    ? projectMembers.map((m) => ({
+        name: m.name,
+        role: m.id === user?.id ? "You" : (m.team_role || m.role || "Member"),
+        initials: m.avatar || m.name?.substring(0, 2).toUpperCase() || "U",
+        online: true,
+      }))
+    : [
+        { name: user?.name || "You", role: "You", initials: user?.avatar || "U", online: true },
+      ];
 
   return (
     <div className="chat-layout">
@@ -324,15 +341,44 @@ function ChatWindow() {
             <span>PROJECT</span>
           </div>
 
-          <div className="project-info">
-            <div className="project-avatar">
-              {selectedProject ? selectedProject.name.substring(0, 2).toUpperCase() : "AI"}
+          {projects.length > 1 ? (
+            <select
+              value={selectedProject?.id || ""}
+              onChange={(e) => {
+                const next = projects.find((p) => Number(p.id) === Number(e.target.value));
+                if (next) setSelectedProject(next);
+              }}
+              style={{
+                width: "100%",
+                padding: "10px 12px",
+                borderRadius: "8px",
+                border: "1px solid var(--border-medium)",
+                background: "var(--bg-surface-subtle)",
+                color: "var(--text-primary)",
+                fontFamily: "var(--font-sans)",
+                fontSize: "13px",
+                fontWeight: "600",
+                cursor: "pointer",
+                outline: "none",
+              }}
+            >
+              {projects.map((p) => (
+                <option key={p.id} value={p.id}>
+                  {p.name}
+                </option>
+              ))}
+            </select>
+          ) : (
+            <div className="project-info">
+              <div className="project-avatar">
+                {selectedProject ? selectedProject.name.substring(0, 2).toUpperCase() : "PN"}
+              </div>
+              <div>
+                <strong>{selectedProject?.name || "No Project"}</strong>
+                <span>Active project</span>
+              </div>
             </div>
-            <div>
-              <strong>{selectedProject?.name || "AI Interview Platform"}</strong>
-              <span>Active project</span>
-            </div>
-          </div>
+          )}
         </div>
 
         <div className="channel-section">
@@ -474,7 +520,10 @@ function ChatWindow() {
         </section>
 
         {/* Input */}
-        <ChatInput onSend={handleSendMessage} />
+        <ChatInput
+          onSend={handleSendMessage}
+          channelName={activeChannel?.slug || activeChannel?.name?.toLowerCase() || "general"}
+        />
 
         <div className="chat-footer">
           ProjNaN secure project communication
