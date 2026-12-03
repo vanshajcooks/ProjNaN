@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { Check, X, ArrowRight } from "lucide-react";
 import { api } from "../api/client";
@@ -9,6 +9,7 @@ function VerifyEmail() {
   const [searchParams] = useSearchParams();
   const token = searchParams.get("token");
   const { refreshUser } = useAuth();
+  const attemptedTokenRef = useRef(null);
 
   const [status, setStatus] = useState(token ? "verifying" : "error");
   const [message, setMessage] = useState(
@@ -16,7 +17,8 @@ function VerifyEmail() {
   );
 
   useEffect(() => {
-    if (!token) return;
+    if (!token || attemptedTokenRef.current === token) return;
+    attemptedTokenRef.current = token;
 
     api.auth
       .verifyEmail(token)
@@ -29,7 +31,8 @@ function VerifyEmail() {
         setStatus("error");
         setMessage(err.message || "Invalid or expired verification token.");
       });
-  }, [token, refreshUser]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [token]);
 
   return (
     <div className="auth-page">
