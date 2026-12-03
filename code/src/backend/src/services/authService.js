@@ -43,7 +43,7 @@ function generateToken(user) {
 }
 
 export const authService = {
-  async register({ name, username, email, password, role = 'student', classCode }) {
+  async register({ name, username, email, password, role = 'student', classCode, githubUsername }) {
     if (!name || !username || !email || !password) {
       const err = new Error('Name, username, email, and password are required.');
       err.statusCode = 400;
@@ -95,12 +95,13 @@ export const authService = {
     const passwordHash = await bcrypt.hash(password, 10);
     const avatar = generateAvatar(trimmedName);
     const verificationToken = crypto.randomBytes(32).toString('hex');
+    const cleanGithubUsername = githubUsername ? githubUsername.trim().replace(/^@/, '') || null : null;
 
     return transaction(() => {
       const userInsert = execute(
-        `INSERT INTO users (name, username, email, password_hash, role, avatar, xp, points, rank, email_verified, verification_token)
-         VALUES (?, ?, ?, ?, ?, ?, 0, 0, 'Novice', 0, ?);`,
-        [trimmedName, normalizedUsername, normalizedEmail, passwordHash, validRole, avatar, verificationToken]
+        `INSERT INTO users (name, username, email, password_hash, role, avatar, xp, points, rank, github_username, email_verified, verification_token)
+         VALUES (?, ?, ?, ?, ?, ?, 0, 0, 'Novice', ?, 0, ?);`,
+        [trimmedName, normalizedUsername, normalizedEmail, passwordHash, validRole, avatar, cleanGithubUsername, verificationToken]
       );
 
       const userId = Number(userInsert.lastInsertRowid);

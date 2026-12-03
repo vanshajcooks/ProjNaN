@@ -12,6 +12,7 @@ function Register() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [role, setRole] = useState("student");
+  const [githubUsername, setGithubUsername] = useState("");
   const [classCode, setClassCode] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
@@ -61,6 +62,7 @@ function Register() {
         email: trimmedEmail,
         password,
         role,
+        github_username: githubUsername.trim().replace(/^@/, '') || undefined,
         classCode: classCode.trim() || undefined,
       });
       navigate("/dashboard");
@@ -207,6 +209,16 @@ function Register() {
               <option value="student">Student / Team Member</option>
               <option value="teacher">Teacher / Instructor</option>
             </select>
+
+            <label>
+              GitHub Username <small style={{ color: '#71717a' }}>(optional — for commit XP)</small>
+            </label>
+            <input
+              type="text"
+              placeholder="e.g. vanshajcooks"
+              value={githubUsername}
+              onChange={(e) => setGithubUsername(e.target.value)}
+            />
 
             {role === "student" && (
               <>

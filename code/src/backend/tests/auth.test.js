@@ -15,6 +15,7 @@ describe('Authentication & RBAC API Endpoints', () => {
     email: `teststudent_${Date.now()}@example.com`,
     password: 'Password123!',
     role: 'student',
+    github_username: '@test_gh_handle',
   };
 
   let authToken = '';
@@ -29,6 +30,7 @@ describe('Authentication & RBAC API Endpoints', () => {
     assert.ok(res.body.data.token);
     assert.strictEqual(res.body.data.user.email, testUser.email);
     assert.strictEqual(res.body.data.user.role, 'student');
+    assert.strictEqual(res.body.data.user.github_username, 'test_gh_handle');
   });
 
   test('POST /api/auth/register should reject duplicate email', async () => {

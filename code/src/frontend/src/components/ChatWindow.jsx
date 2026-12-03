@@ -14,7 +14,7 @@ import {
 import MessageBubble from "./MessageBubble";
 import ChatInput from "./ChatInput";
 import { useAuth } from "../context/AuthContext";
-import { api } from "../api/client";
+import { api, API_BASE } from "../api/client";
 
 function ChatWindow() {
   const navigate = useNavigate();
@@ -135,8 +135,7 @@ function ChatWindow() {
     }
 
     const token = localStorage.getItem("projnan_token") || localStorage.getItem("token");
-    const baseUrl = import.meta.env.VITE_API_URL || "/api";
-    const sseUrl = `${baseUrl}/chat/channels/${activeChannel.id}/stream?token=${encodeURIComponent(token || "")}`;
+    const sseUrl = `${API_BASE}/chat/channels/${activeChannel.id}/stream?token=${encodeURIComponent(token || "")}`;
 
     const eventSource = new EventSource(sseUrl);
 

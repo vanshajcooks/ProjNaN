@@ -7,6 +7,7 @@ import { sanitizeInput } from './middleware/sanitize.js';
 import { apiRateLimiter } from './middleware/rateLimiter.js';
 
 export const app = express();
+app.set('trust proxy', 1);
 
 app.use(cors({ origin: config.corsOrigins }));
 app.use(

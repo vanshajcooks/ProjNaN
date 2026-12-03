@@ -3,7 +3,7 @@ import { authService } from '../services/authService.js';
 export const authController = {
   async register(req, res, next) {
     try {
-      const { name, username, email, password, role, classCode } = req.body;
+      const { name, username, email, password, role, classCode, githubUsername, github_username } = req.body;
       const result = await authService.register({
         name,
         username,
@@ -11,6 +11,7 @@ export const authController = {
         password,
         role,
         classCode,
+        githubUsername: githubUsername ?? github_username,
       });
 
       res.status(201).json({
