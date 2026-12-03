@@ -29,7 +29,7 @@ function ChatWindow() {
   const [isRealtimeLive, setIsRealtimeLive] = useState(false);
   const [showChannelModal, setShowChannelModal] = useState(false);
   const [newChannelName, setNewChannelName] = useState("");
-  const [newChannelIcon, setNewChannelIcon] = useState("💬");
+  const [newChannelIcon, setNewChannelIcon] = useState("#");
   const [creatingChannel, setCreatingChannel] = useState(false);
 
   // Default fallback channels if project has no channels yet
@@ -539,22 +539,26 @@ function ChatWindow() {
 
               <div style={{ marginBottom: "20px" }}>
                 <label style={{ display: "block", fontSize: "12px", color: "#94a3b8", marginBottom: "6px" }}>
-                  Channel Icon
+                  Channel Tag
                 </label>
                 <div style={{ display: "flex", gap: "8px" }}>
-                  {["💬", "💻", "🤖", "🎨", "✓", "📢", "⚡"].map((ic) => (
+                  {["#", "</>", "AI", "UI", "QA", "LOG", "OPS"].map((ic) => (
                     <button
                       type="button"
                       key={ic}
                       onClick={() => setNewChannelIcon(ic)}
                       style={{
-                        width: "36px",
-                        height: "36px",
+                        minWidth: "38px",
+                        height: "34px",
+                        padding: "0 8px",
                         borderRadius: "6px",
                         border: newChannelIcon === ic ? "2px solid #a78bfa" : "1px solid #2d2d42",
                         background: newChannelIcon === ic ? "rgba(167, 139, 250, 0.2)" : "#0d0d15",
+                        color: newChannelIcon === ic ? "#c4b5fd" : "#94a3b8",
                         cursor: "pointer",
-                        fontSize: "16px",
+                        fontFamily: "var(--font-mono)",
+                        fontSize: "11px",
+                        fontWeight: "700",
                         display: "flex",
                         alignItems: "center",
                         justifyContent: "center",

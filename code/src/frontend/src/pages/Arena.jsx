@@ -3,7 +3,6 @@ import {
   Zap,
   Trophy,
   Award,
-  Sparkles,
   Check,
   X,
   ArrowRight,
@@ -223,7 +222,7 @@ function Arena() {
               }}
             >
               <span style={{ display: "inline-flex", alignItems: "center", gap: "6px" }}>
-                <Sparkles size={14} />
+                <Check size={14} />
                 <span>{bannerMessage}</span>
               </span>
               <button

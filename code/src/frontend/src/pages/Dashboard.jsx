@@ -4,7 +4,6 @@ import {
   Settings,
   Plus,
   Mail,
-  Sparkles,
   Zap,
   Trophy,
   FolderKanban,
@@ -846,7 +845,7 @@ function Dashboard() {
                           ) : isArena ? (
                             <Zap size={14} />
                           ) : (
-                            <Sparkles size={14} />
+                            <TrendingUp size={14} />
                           )}
                         </div>
                         <div className="activity-info" style={{ flex: 1 }}>

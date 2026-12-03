@@ -1,4 +1,4 @@
-import { Check, X, ArrowRight, Sparkles } from "lucide-react";
+import { Check, X, ArrowRight, ShieldCheck } from "lucide-react";
 
 function Taskcard({ task, onStatusChange, onSubmitEvidence, onConfirmVerification }) {
   const getPriorityColor = (priority) => {
@@ -116,7 +116,7 @@ function Taskcard({ task, onStatusChange, onSubmitEvidence, onConfirmVerificatio
           }}
         >
           <strong style={{ color: "#a78bfa", display: "flex", alignItems: "center", gap: "5px", marginBottom: "3px" }}>
-            <Sparkles size={12} />
+            <ShieldCheck size={12} />
             Submitted Evidence:
           </strong>
           <div style={{ marginBottom: "6px" }}>{task.completion_evidence}</div>
