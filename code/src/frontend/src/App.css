@@ -1,9 +1,3 @@
-/* ========================================================
-   PROJNAN GLOBAL STYLING & LANDING PAGE (App.css)
-   Aesthetic: Senior Product Designer Editorial + Obsidian Dark
-   Inspired by: Linear, Vercel, Raycast, Awwwards Site of the Day
-   ======================================================== */
-
 .landing-page {
   min-height: 100vh;
   background-color: var(--bg-canvas);
@@ -12,9 +6,6 @@
   font-family: var(--font-sans);
 }
 
-/* ========================================================
-   CLEAN ANNOUNCEMENT BANNER
-   ======================================================== */
 .announcement-banner {
   background: rgba(14, 16, 24, 0.95);
   border-bottom: 1px solid var(--border-subtle);
@@ -66,9 +57,7 @@
   text-decoration: underline;
 }
 
-/* ========================================================
-   NAVBAR (Frosted Obsidian Glass)
-   ======================================================== */
+
 .navbar {
   height: 72px;
   width: 100%;
@@ -128,7 +117,8 @@
 
 .nav-login-pill {
   padding: 8px 18px;
-  border-radius: 8px; /* Crisp 8px radius */
+  border-radius: 8px;
+  /* Crisp 8px radius */
   border: 1px solid var(--border-medium);
   background: rgba(255, 255, 255, 0.04);
   color: var(--text-primary);
@@ -149,7 +139,8 @@
 
 .nav-signup-pill {
   padding: 8px 18px;
-  border-radius: 8px; /* Crisp 8px radius */
+  border-radius: 8px;
+  /* Crisp 8px radius */
   background: #ffffff;
   color: #090a0f !important;
   font-family: var(--font-sans);
@@ -357,7 +348,8 @@
   align-items: center;
   gap: 8px;
   padding: 11px 22px;
-  border-radius: 8px; /* Crisp 8px radius */
+  border-radius: 8px;
+  /* Crisp 8px radius */
   background: #ffffff;
   color: #090a0f !important;
   font-family: var(--font-sans);
@@ -384,7 +376,8 @@
   display: inline-flex;
   align-items: center;
   padding: 11px 22px;
-  border-radius: 8px; /* Crisp 8px radius */
+  border-radius: 8px;
+  /* Crisp 8px radius */
   background: rgba(255, 255, 255, 0.04);
   color: #f8fafc;
   font-family: var(--font-sans);
@@ -538,8 +531,15 @@
 }
 
 @keyframes hudGlow {
-  0% { opacity: 0.5; transform: translateY(-2px); }
-  100% { opacity: 1; transform: translateY(0); }
+  0% {
+    opacity: 0.5;
+    transform: translateY(-2px);
+  }
+
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 .hud-tag {

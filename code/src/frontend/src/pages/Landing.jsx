@@ -607,22 +607,22 @@ function Landing() {
 
             {/* Senior Designer Metric HUD */}
             <div className="hero-metric-hud">
-              <div className="hud-metric-segment">
-                <span className="hud-metric-label">Squad Role</span>
-                <span className="hud-metric-val">Staff Architect</span>
+              <div className="metric-hud-segment">
+                <span className="metric-hud-label">Squad Role</span>
+                <span className="metric-hud-value">Staff Architect</span>
               </div>
-              <div className="hud-metric-divider" />
-              <div className="hud-metric-segment">
-                <span className="hud-metric-label">Verified Telemetry</span>
-                <span className="hud-metric-val" ref={xpCounterRef}>
+              <div className="metric-hud-divider" />
+              <div className="metric-hud-segment">
+                <span className="metric-hud-label">Verified Telemetry</span>
+                <span className="metric-hud-value accent-pink" ref={xpCounterRef}>
                   2,450 XP
                 </span>
               </div>
-              <div className="hud-metric-divider" />
-              <div className="hud-metric-segment">
-                <span className="hud-metric-label">Sprint Rhythm</span>
-                <span className="hud-metric-val">
-                  <Flame size={14} color="#f59e0b" style={{ display: "inline", verticalAlign: "-2px", marginRight: "4px" }} />
+              <div className="metric-hud-divider" />
+              <div className="metric-hud-segment">
+                <span className="metric-hud-label">Sprint Rhythm</span>
+                <span className="metric-hud-value accent-emerald">
+                  <Flame size={14} color="#f59e0b" />
                   14-day streak (3.5x)
                 </span>
               </div>
@@ -644,15 +644,15 @@ function Landing() {
             </div>
 
             <div className="hero-trust-bar">
-              <span className="hero-trust-item">
+              <span className="trust-item">
                 <CheckCircle2 size={14} color="#10b981" />
                 <span>Cryptographic git SHAs</span>
               </span>
-              <span className="hero-trust-item">
+              <span className="trust-item">
                 <ShieldCheck size={14} color="#3b82f6" />
                 <span>Automated diff verification</span>
               </span>
-              <span className="hero-trust-item">
+              <span className="trust-item">
                 <Users size={14} color="#f43f5e" />
                 <span>Zero free-riders guaranteed</span>
               </span>
