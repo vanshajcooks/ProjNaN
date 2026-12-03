@@ -177,7 +177,7 @@ function Project() {
       await api.projects.addMilestone(id, {
         title: milestoneTitle,
         description: milestoneDesc,
-        xpReward: parseInt(milestoneXp, 10) || 100,
+        ...(user?.role === "teacher" ? { xpReward: parseInt(milestoneXp, 10) || 100 } : {}),
       });
       setShowMilestoneModal(false);
       setMilestoneTitle("");
@@ -1294,14 +1294,18 @@ function Project() {
                 onChange={(e) => setMilestoneDesc(e.target.value)}
               />
 
-              <label>XP Bonus Reward</label>
-              <input
-                type="number"
-                value={milestoneXp}
-                onChange={(e) => setMilestoneXp(e.target.value)}
-                min="50"
-                step="50"
-              />
+              {user?.role === "teacher" && (
+                <>
+                  <label>XP Bonus Reward</label>
+                  <input
+                    type="number"
+                    value={milestoneXp}
+                    onChange={(e) => setMilestoneXp(e.target.value)}
+                    min="50"
+                    step="50"
+                  />
+                </>
+              )}
 
               <div style={{ display: "flex", gap: "10px", marginTop: "10px" }}>
                 <button

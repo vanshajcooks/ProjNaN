@@ -228,16 +228,11 @@ function Taskcard({ task, onStatusChange, onSubmitEvidence, onConfirmVerificatio
                     <X size={11} />
                   </button>
                 </>
-              ) : onStatusChange ? (
-                <button
-                  onClick={() => onStatusChange(task.id, "Completed")}
-                  className="primary-button"
-                  style={{ padding: "5px 9px", fontSize: "9px", background: "#16a34a", display: "inline-flex", alignItems: "center", gap: "4px" }}
-                >
-                  <span>Mark Completed</span>
-                  <Check size={11} />
-                </button>
-              ) : null}
+              ) : (
+                <span style={{ fontSize: "10px", color: "#fbbf24", fontWeight: "600" }}>
+                  Awaiting Teacher Review
+                </span>
+              )}
             </>
           )}
         </div>

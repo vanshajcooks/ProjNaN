@@ -332,7 +332,7 @@ export const projectService = {
   },
 
   // Milestones
-  createMilestone(projectId, { title, description, dueDate, xpReward = 100 }, userId = null) {
+  createMilestone(projectId, { title, description, dueDate, xpReward = 100 }, userId = null, userRole = 'student') {
     if (userId) assertProjectAccess(projectId, userId);
     if (!title || !title.trim()) {
       const err = new Error('Milestone title is required.');
@@ -340,16 +340,18 @@ export const projectService = {
       throw err;
     }
 
+    const effectiveXp = userRole === 'teacher' ? Math.max(0, parseInt(xpReward, 10) || 100) : 100;
+
     const result = execute(
       `INSERT INTO milestones (project_id, title, description, due_date, status, xp_reward)
        VALUES (?, ?, ?, ?, 'pending', ?);`,
-      [projectId, title.trim(), description || '', dueDate || null, xpReward]
+      [projectId, title.trim(), description || '', dueDate || null, effectiveXp]
     );
 
     return queryOne('SELECT * FROM milestones WHERE id = ?;', [Number(result.lastInsertRowid)]);
   },
 
-  updateMilestone(milestoneId, { title, description, dueDate, status }, userId = null) {
+  updateMilestone(milestoneId, { title, description, dueDate, status }, userId = null, userRole = 'student') {
     const existing = queryOne('SELECT * FROM milestones WHERE id = ?;', [milestoneId]);
     if (!existing) {
       const err = new Error('Milestone not found.');
@@ -357,6 +359,12 @@ export const projectService = {
       throw err;
     }
     if (userId) assertProjectAccess(existing.project_id, userId);
+
+    if (status === 'completed' && existing.status !== 'completed' && userId && userRole !== 'teacher') {
+      const err = new Error('Only a teacher can mark a milestone as completed and award milestone XP.');
+      err.statusCode = 403;
+      throw err;
+    }
 
     const updatedTitle = title !== undefined ? title.trim() : existing.title;
     const updatedDesc = description !== undefined ? description.trim() : existing.description;

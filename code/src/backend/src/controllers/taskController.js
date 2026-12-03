@@ -6,6 +6,7 @@ export const taskController = {
       const task = taskService.createTask({
         ...req.body,
         createdById: req.user.id,
+        createdByRole: req.user.role,
       });
 
       res.status(201).json({
@@ -92,7 +93,7 @@ export const taskController = {
   updateTask(req, res, next) {
     try {
       const taskId = parseInt(req.params.id, 10);
-      const updated = taskService.updateTask(taskId, req.body, req.user.id);
+      const updated = taskService.updateTask(taskId, req.body, req.user.id, req.user.role);
       res.status(200).json({
         success: true,
         message: 'Task updated.',

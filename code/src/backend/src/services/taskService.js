@@ -31,6 +31,7 @@ export const taskService = {
     taskType = 'weekly',
     xpValue = 50,
     createdById,
+    createdByRole = 'student',
   }) {
     if (!projectId || !title || !title.trim()) {
       const err = new Error('Project ID and task title are required.');
@@ -48,6 +49,7 @@ export const taskService = {
 
     const validPriority = ['low', 'medium', 'high', 'urgent'].includes(priority) ? priority : 'medium';
     const validTaskType = ['daily', 'weekly', 'monthly'].includes(taskType) ? taskType : 'weekly';
+    const effectiveXpValue = createdByRole === 'teacher' ? Math.max(0, parseInt(xpValue, 10) || 50) : 50;
     const finalAssignedToId = assignedToId
       ? parseInt(assignedToId, 10)
       : (createdById ? parseInt(createdById, 10) : null);
@@ -68,7 +70,7 @@ export const taskService = {
           validPriority,
           deadline || null,
           validTaskType,
-          xpValue,
+          effectiveXpValue,
         ]
       );
 
@@ -188,7 +190,7 @@ export const taskService = {
     return queryAll(sql, params);
   },
 
-  updateTask(taskId, updates, userId) {
+  updateTask(taskId, updates, userId, userRole = 'student') {
     const existing = queryOne('SELECT * FROM tasks WHERE id = ?;', [taskId]);
     if (!existing) {
       const err = new Error('Task not found.');
@@ -209,6 +211,12 @@ export const taskService = {
       completionEvidence,
       verificationStatus,
     } = updates;
+
+    if (status === 'Completed' && existing.status !== 'Completed' && userId && userRole !== 'teacher') {
+      const err = new Error('Only a teacher can mark a task as Completed. Submit evidence for verification instead.');
+      err.statusCode = 403;
+      throw err;
+    }
 
     const validStatus = ['Planned', 'In Progress', 'Verification Pending', 'Completed'].includes(status)
       ? status

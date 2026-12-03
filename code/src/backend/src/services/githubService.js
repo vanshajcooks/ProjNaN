@@ -121,7 +121,7 @@ export const githubService = {
             const matchedUser = matchProjectTeamMember(projectId, authorLogin);
 
             const existingActivity = queryOne(
-              'SELECT id FROM github_activities WHERE repository_id = ? AND commit_hash = ? AND activity_type = "commit";',
+              "SELECT id FROM github_activities WHERE repository_id = ? AND commit_hash = ? AND activity_type = 'commit';",
               [repo.id, hash]
             );
 
@@ -179,7 +179,7 @@ export const githubService = {
             const matchedUser = matchProjectTeamMember(projectId, authorLogin);
 
             const existingActivity = queryOne(
-              'SELECT id FROM github_activities WHERE repository_id = ? AND pr_number = ? AND activity_type = "pull_request";',
+              "SELECT id FROM github_activities WHERE repository_id = ? AND pr_number = ? AND activity_type = 'pull_request';",
               [repo.id, prNumber]
             );
 
@@ -248,7 +248,7 @@ export const githubService = {
             const matchedUser = matchProjectTeamMember(projectId, authorLogin);
 
             const existingActivity = queryOne(
-              'SELECT id FROM github_activities WHERE repository_id = ? AND pr_number = ? AND activity_type = "issue";',
+              "SELECT id FROM github_activities WHERE repository_id = ? AND pr_number = ? AND activity_type = 'issue';",
               [repo.id, issueNumber]
             );
 

@@ -102,7 +102,7 @@ export const projectController = {
   createMilestone(req, res, next) {
     try {
       const projectId = parseInt(req.params.id, 10);
-      const milestone = projectService.createMilestone(projectId, req.body, req.user?.id);
+      const milestone = projectService.createMilestone(projectId, req.body, req.user?.id, req.user?.role);
       res.status(201).json({
         success: true,
         message: 'Milestone created.',
@@ -116,7 +116,7 @@ export const projectController = {
   updateMilestone(req, res, next) {
     try {
       const milestoneId = parseInt(req.params.mId, 10);
-      const milestone = projectService.updateMilestone(milestoneId, req.body, req.user?.id);
+      const milestone = projectService.updateMilestone(milestoneId, req.body, req.user?.id, req.user?.role);
       res.status(200).json({
         success: true,
         message: 'Milestone updated.',

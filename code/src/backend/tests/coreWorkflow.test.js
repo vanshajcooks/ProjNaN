@@ -272,11 +272,11 @@ describe('Core Workflow Integration: Classes, Teams, Projects & Tasks', () => {
 
     assert.strictEqual(projRes.body.data.progress, 100);
 
-    // Check user earned XP
+    // Check user earned XP (student-created tasks are capped at 50 XP)
     const meAfter = await request(app)
       .get('/api/auth/me')
       .set('Authorization', `Bearer ${studentToken}`);
-    assert.strictEqual(meAfter.body.data.xp, initialXP + 80);
+    assert.strictEqual(meAfter.body.data.xp, initialXP + 50);
   });
 
   // 6. GitHub Integration & Repository Linking
@@ -379,7 +379,7 @@ describe('Core Workflow Integration: Classes, Teams, Projects & Tasks', () => {
     const testExternalId = `review:pr:14:${Date.now()}`;
     const recordRes1 = await request(app)
       .post('/api/progress/contributions')
-      .set('Authorization', `Bearer ${studentToken}`)
+      .set('Authorization', `Bearer ${teacherToken}`)
       .send({
         projectId: projectId,
         activityType: 'code_review',
@@ -394,7 +394,7 @@ describe('Core Workflow Integration: Classes, Teams, Projects & Tasks', () => {
     // 4. Record identical contribution with the same external_id (idempotency check)
     const recordRes2 = await request(app)
       .post('/api/progress/contributions')
-      .set('Authorization', `Bearer ${studentToken}`)
+      .set('Authorization', `Bearer ${teacherToken}`)
       .send({
         projectId: projectId,
         activityType: 'code_review',
@@ -861,7 +861,7 @@ describe('Core Workflow Integration: Classes, Teams, Projects & Tasks', () => {
 
     const updMsRes = await request(app)
       .put(`/api/projects/${nProjId}/milestones/${compMsId}`)
-      .set('Authorization', `Bearer ${studentToken}`)
+      .set('Authorization', `Bearer ${teacherToken}`)
       .send({ status: 'completed' });
     assert.strictEqual(updMsRes.status, 200);
 
@@ -958,5 +958,69 @@ describe('Core Workflow Integration: Classes, Teams, Projects & Tasks', () => {
     assert.strictEqual(taskPageRes.status, 200);
     assert.ok(taskPageRes.body.pagination);
     assert.strictEqual(taskPageRes.body.pagination.limit, 3);
+  });
+
+  test('Prevent students from self-awarding XP via milestones, tasks, or direct contributions', async () => {
+    const clsRes = await request(app)
+      .post('/api/classes')
+      .set('Authorization', `Bearer ${teacherToken}`)
+      .send({ name: 'Exploit Guard Class' });
+    assert.strictEqual(clsRes.status, 201);
+    const guardClassId = clsRes.body.data.id;
+
+    await request(app)
+      .post('/api/classes/join')
+      .set('Authorization', `Bearer ${studentToken}`)
+      .send({ joinCode: clsRes.body.data.join_code });
+
+    const tmRes = await request(app)
+      .post('/api/teams')
+      .set('Authorization', `Bearer ${studentToken}`)
+      .send({ name: 'Exploit Guard Team', classId: guardClassId });
+    assert.strictEqual(tmRes.status, 201);
+
+    const pjRes = await request(app)
+      .post('/api/projects')
+      .set('Authorization', `Bearer ${studentToken}`)
+      .send({ name: 'Exploit Guard Project', teamId: tmRes.body.data.id, classId: guardClassId });
+    assert.strictEqual(pjRes.status, 201);
+    const guardProjId = pjRes.body.data.id;
+
+    // 1. Student cannot set inflated XP on a milestone (forced to 100)
+    const msRes = await request(app)
+      .post(`/api/projects/${guardProjId}/milestones`)
+      .set('Authorization', `Bearer ${studentToken}`)
+      .send({ title: 'Exploit Milestone', xpReward: 1800 });
+    assert.strictEqual(msRes.status, 201);
+    assert.strictEqual(msRes.body.data.xp_reward, 100);
+
+    // 2. Student cannot mark a milestone completed to claim XP
+    const msCompRes = await request(app)
+      .put(`/api/projects/${guardProjId}/milestones/${msRes.body.data.id}`)
+      .set('Authorization', `Bearer ${studentToken}`)
+      .send({ status: 'completed' });
+    assert.strictEqual(msCompRes.status, 403);
+
+    // 3. Student cannot set inflated XP on a task (forced to 50)
+    const taskRes = await request(app)
+      .post('/api/tasks')
+      .set('Authorization', `Bearer ${studentToken}`)
+      .send({ projectId: guardProjId, title: 'Exploit Task', xpValue: 5000 });
+    assert.strictEqual(taskRes.status, 201);
+    assert.strictEqual(taskRes.body.data.xp_value, 50);
+
+    // 4. Student cannot directly mark a task Completed via PUT /api/tasks/:id
+    const taskCompRes = await request(app)
+      .put(`/api/tasks/${taskRes.body.data.id}`)
+      .set('Authorization', `Bearer ${studentToken}`)
+      .send({ status: 'Completed' });
+    assert.strictEqual(taskCompRes.status, 403);
+
+    // 5. Student cannot post arbitrary contributions/XP directly
+    const contribRes = await request(app)
+      .post('/api/progress/contributions')
+      .set('Authorization', `Bearer ${studentToken}`)
+      .send({ projectId: guardProjId, activityType: 'commit', points: 999, xp: 9999 });
+    assert.strictEqual(contribRes.status, 403);
   });
 });
