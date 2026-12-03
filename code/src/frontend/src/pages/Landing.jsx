@@ -628,12 +628,12 @@ function Landing() {
               </div>
             </div>
 
-            <p className="hero-matrix-copy">
+            <p className="hero-copy">
               Track real commits, audit pull requests, and turn late-night teamwork
               into verifiable reputation. No self-reported timesheets, zero free-riders.
             </p>
 
-            <div className="hero-matrix-actions">
+            <div className="hero-actions">
               <Link to="/register" className="matrix-btn-primary">
                 <span>Start Building Squad</span>
                 <ArrowRight size={16} />

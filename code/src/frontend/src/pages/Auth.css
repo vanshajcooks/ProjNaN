@@ -206,6 +206,8 @@
   outline: none;
   background: var(--bg-surface-subtle);
   color: var(--text-primary);
+  caret-color: var(--text-primary);
+  color-scheme: dark;
   font-family: var(--font-sans);
   font-size: 13.5px;
   transition: all 0.2s ease;
@@ -218,7 +220,18 @@
 .auth-box form > input:focus {
   border-color: var(--pillar-pink);
   background: var(--bg-surface);
+  color: var(--text-primary);
   box-shadow: 0 0 0 3px rgba(244, 63, 94, 0.16);
+}
+
+.auth-box form > input:-webkit-autofill,
+.auth-box form > input:-webkit-autofill:hover,
+.auth-box form > input:-webkit-autofill:focus,
+.auth-box form > input:-webkit-autofill:active {
+  -webkit-box-shadow: 0 0 0 1000px #161925 inset !important;
+  -webkit-text-fill-color: #f8fafc !important;
+  caret-color: #f8fafc !important;
+  transition: background-color 5000s ease-in-out 0s;
 }
 
 /* Perfectly aligned Form Options */

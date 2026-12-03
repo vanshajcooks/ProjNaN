@@ -1226,6 +1226,47 @@
 /* ========================================================
    SECTION: SPOTLIGHT & 3D TICKET
    ======================================================== */
+.editorial-section {
+  padding: 100px 6%;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.spotlight-section {
+  padding: 100px 6%;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.spotlight-content {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.board-title-group {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.indicator {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.dot-amber { background: #f59e0b; box-shadow: 0 0 8px rgba(245, 158, 11, 0.5); }
+.dot-emerald { background: #10b981; box-shadow: 0 0 8px rgba(16, 185, 129, 0.5); }
+.dot-cobalt { background: #3b82f6; box-shadow: 0 0 8px rgba(59, 130, 246, 0.5); }
+.dot-pink { background: #ec4899; box-shadow: 0 0 8px rgba(236, 72, 153, 0.5); }
+
+.inline-icon,
+.inline-arrow {
+  display: inline-block;
+  vertical-align: middle;
+}
+
 .spotlight-card {
   background: rgba(16, 18, 26, 0.85);
   backdrop-filter: blur(20px);

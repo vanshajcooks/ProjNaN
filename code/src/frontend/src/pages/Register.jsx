@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
-import { Rocket, Check, Circle, ArrowRight } from "lucide-react";
+import { Check, Circle, ArrowRight } from "lucide-react";
 import "./Auth.css";
 
 function Register() {
@@ -79,8 +79,9 @@ function Register() {
         </Link>
 
         <div className="auth-message">
-          <div className="hero-badge" style={{ display: "inline-flex", alignItems: "center", gap: "6px" }}>
-            <Rocket size={13} color="#a78bfa" /> Start building
+          <div className="hero-badge" style={{ display: "inline-flex", alignItems: "center", gap: "8px" }}>
+            <span style={{ width: "6px", height: "6px", borderRadius: "50%", background: "#a78bfa", display: "inline-block" }} />
+            <span>Start building</span>
           </div>
 
           <h1>
