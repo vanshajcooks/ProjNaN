@@ -123,7 +123,7 @@ export const taskController = {
   deleteTask(req, res, next) {
     try {
       const taskId = parseInt(req.params.id, 10);
-      const result = taskService.deleteTask(taskId);
+      const result = taskService.deleteTask(taskId, req.user.id);
       res.status(200).json(result);
     } catch (error) {
       next(error);

@@ -36,6 +36,7 @@ export const progressController = {
       const { limit } = req.query;
       const contributions = progressService.getProjectContributions(parseInt(projectId, 10), {
         limit: limit ? parseInt(limit, 10) : 50,
+        requesterId: req.user.id,
       });
       res.status(200).json({
         success: true,
@@ -49,7 +50,7 @@ export const progressController = {
   getProjectAnalytics(req, res, next) {
     try {
       const { projectId } = req.params;
-      const analytics = progressService.getProjectAnalytics(parseInt(projectId, 10));
+      const analytics = progressService.getProjectAnalytics(parseInt(projectId, 10), req.user.id);
       res.status(200).json({
         success: true,
         data: analytics,
@@ -64,6 +65,7 @@ export const progressController = {
       const { projectId, taskId, activityType, points, xp, description, externalId, metadata } = req.body;
       const result = progressService.recordContribution({
         userId: req.user.id,
+        requesterId: req.user.id,
         projectId: parseInt(projectId, 10),
         taskId: taskId ? parseInt(taskId, 10) : null,
         activityType,

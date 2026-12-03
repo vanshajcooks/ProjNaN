@@ -1,5 +1,7 @@
 import { execute, queryAll, queryOne, transaction } from '../config/database.js';
 import { notificationService } from './notificationService.js';
+import { awardUserXp } from '../utils/xpUtils.js';
+import { assertProjectAccess } from '../utils/accessControl.js';
 
 function recalculateProjectProgress(projectId) {
   const stats = queryOne(
@@ -42,6 +44,7 @@ export const taskService = {
       err.statusCode = 404;
       throw err;
     }
+    if (createdById) assertProjectAccess(projectId, createdById);
 
     const validPriority = ['low', 'medium', 'high', 'urgent'].includes(priority) ? priority : 'medium';
     const validTaskType = ['daily', 'weekly', 'monthly'].includes(taskType) ? taskType : 'weekly';
@@ -192,6 +195,7 @@ export const taskService = {
       err.statusCode = 404;
       throw err;
     }
+    if (userId) assertProjectAccess(existing.project_id, userId);
 
     const {
       title,
@@ -244,11 +248,7 @@ export const taskService = {
       if (validStatus === 'Completed' && existing.status !== 'Completed') {
         const beneficiaryId = existing.assigned_to_id || userId;
         if (beneficiaryId) {
-          execute('UPDATE users SET xp = xp + ?, points = points + ? WHERE id = ?;', [
-            existing.xp_value,
-            existing.xp_value,
-            beneficiaryId,
-          ]);
+          awardUserXp(beneficiaryId, existing.xp_value, existing.xp_value);
 
           execute(
             `INSERT INTO contributions (user_id, project_id, task_id, activity_type, points, xp, description, external_id)
@@ -284,6 +284,7 @@ export const taskService = {
       err.statusCode = 404;
       throw err;
     }
+    if (userId) assertProjectAccess(task.project_id, userId);
 
     return transaction(() => {
       // 1. Analyze evidence text and match against project activities
@@ -375,6 +376,7 @@ export const taskService = {
       err.statusCode = 404;
       throw err;
     }
+    if (teacherId) assertProjectAccess(task.project_id, teacherId);
 
     return transaction(() => {
       const isApproved = approved === true || approved === 'true';
@@ -406,39 +408,36 @@ export const taskService = {
       );
 
       // If approved, award XP/points and contribution if not already completed
-      if (isApproved && task.status !== 'Completed') {
-        const beneficiaryId = task.assigned_to_id || teacherId;
-        if (beneficiaryId) {
-          execute('UPDATE users SET xp = xp + ?, points = points + ? WHERE id = ?;', [
-            task.xp_value,
-            task.xp_value,
+      const beneficiaryId = task.assigned_to_id || teacherId;
+      if (isApproved && task.status !== 'Completed' && beneficiaryId) {
+        awardUserXp(beneficiaryId, task.xp_value, task.xp_value);
+
+        execute(
+          `INSERT INTO contributions (user_id, project_id, task_id, activity_type, points, xp, description, external_id)
+           VALUES (?, ?, ?, 'task_completion', ?, ?, ?, ?);`,
+          [
             beneficiaryId,
-          ]);
+            task.project_id,
+            taskId,
+            task.xp_value,
+            task.xp_value,
+            `Verified & completed task: ${task.title}`,
+            `task:${taskId}`,
+          ]
+        );
+      }
 
-          execute(
-            `INSERT INTO contributions (user_id, project_id, task_id, activity_type, points, xp, description, external_id)
-             VALUES (?, ?, ?, 'task_completion', ?, ?, ?, ?);`,
-            [
-              beneficiaryId,
-              task.project_id,
-              taskId,
-              task.xp_value,
-              task.xp_value,
-              `Verified & completed task: ${task.title}`,
-              `task:${taskId}`,
-            ]
-          );
-
-          notificationService.createNotification({
-            userId: beneficiaryId,
-            title: isApproved ? 'Task Verification Approved' : 'Task Verification Rejected',
-            message: isApproved
-              ? `Your evidence for task "${task.title}" was verified (+${task.xp_value} XP).`
-              : `Your evidence for task "${task.title}" was rejected: ${feedbackNote || 'Needs revision'}.`,
-            type: 'task_verification',
-            metadata: { taskId, approved: isApproved, feedbackNote },
-          });
-        }
+      // Notify student of verification decision (both approval and rejection)
+      if (beneficiaryId && (isApproved ? task.status !== 'Completed' : true)) {
+        notificationService.createNotification({
+          userId: beneficiaryId,
+          title: isApproved ? 'Task Verification Approved' : 'Task Verification Rejected',
+          message: isApproved
+            ? `Your evidence for task "${task.title}" was verified (+${task.xp_value} XP).`
+            : `Your evidence for task "${task.title}" was rejected: ${feedbackNote || 'Needs revision'}.`,
+          type: 'task_verification',
+          metadata: { taskId, approved: isApproved, feedbackNote },
+        });
       }
 
       recalculateProjectProgress(task.project_id);
@@ -446,13 +445,14 @@ export const taskService = {
     });
   },
 
-  deleteTask(taskId) {
+  deleteTask(taskId, userId = null) {
     const task = queryOne('SELECT project_id FROM tasks WHERE id = ?;', [taskId]);
     if (!task) {
       const err = new Error('Task not found.');
       err.statusCode = 404;
       throw err;
     }
+    if (userId) assertProjectAccess(task.project_id, userId);
 
     return transaction(() => {
       execute('DELETE FROM tasks WHERE id = ?;', [taskId]);

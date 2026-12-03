@@ -1,17 +1,20 @@
 import { execute, queryAll, queryOne, transaction } from '../config/database.js';
 import { projectService } from './projectService.js';
+import { awardUserXp } from '../utils/xpUtils.js';
+import { assertProjectAccess } from '../utils/accessControl.js';
 
 export const progressService = {
   /**
    * Idempotently record a contribution for a user.
    * If an externalId is provided (e.g. "commit:abc1234", "task:42", "pr:15"), duplicates are safely skipped.
    */
-  recordContribution({ userId, projectId, taskId = null, activityType, points = 0, xp = 0, description, externalId = null, metadata = null }) {
+  recordContribution({ userId, requesterId = null, projectId, taskId = null, activityType, points = 0, xp = 0, description, externalId = null, metadata = null }) {
     if (!userId || !projectId || !activityType || !description) {
       const err = new Error('Missing required contribution fields (userId, projectId, activityType, description).');
       err.statusCode = 400;
       throw err;
     }
+    if (requesterId) assertProjectAccess(projectId, requesterId);
 
     return transaction(() => {
       if (externalId) {
@@ -43,7 +46,7 @@ export const progressService = {
 
       // Credit XP and points to user if > 0
       if (xp > 0 || points > 0) {
-        execute('UPDATE users SET xp = xp + ?, points = points + ? WHERE id = ?;', [xp, points, userId]);
+        awardUserXp(userId, xp, points);
       }
 
       return {
@@ -180,7 +183,8 @@ export const progressService = {
     return queryAll(sql, params);
   },
 
-  getProjectContributions(projectId, { limit = 50 } = {}) {
+  getProjectContributions(projectId, { limit = 50, requesterId = null } = {}) {
+    if (requesterId) assertProjectAccess(projectId, requesterId);
     return queryAll(
       `SELECT c.*, u.name as user_name, u.avatar as user_avatar, u.github_username
        FROM contributions c
@@ -192,7 +196,8 @@ export const progressService = {
     );
   },
 
-  getProjectAnalytics(projectId) {
+  getProjectAnalytics(projectId, requesterId = null) {
+    if (requesterId) assertProjectAccess(projectId, requesterId);
     const project = projectService.getProjectById(projectId);
 
     // 1. Task counts by status

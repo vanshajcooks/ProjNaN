@@ -121,4 +121,59 @@ describe('Security & RBAC Hardening Suite', () => {
     assert.strictEqual(res.status, 401);
     assert.strictEqual(res.body.success, false);
   });
+
+  test('IDOR Guards: Non-member student is rejected with 403 on team, project, task, chat, github, and analytics', async () => {
+    const unique = Date.now();
+    const outsiderRes = await request(app)
+      .post('/api/auth/register')
+      .send({
+        name: 'Outsider Student',
+        username: `outsider_${unique}`,
+        email: `outsider_${unique}@example.com`,
+        password: 'Password123!',
+        role: 'student',
+      });
+    assert.strictEqual(outsiderRes.status, 201);
+    const outsiderToken = outsiderRes.body.data.token;
+    const outsiderId = outsiderRes.body.data.user.id;
+
+    // 1. Cannot add member to seeded team 1
+    const teamRes = await request(app)
+      .post('/api/teams/1/members')
+      .set('Authorization', `Bearer ${outsiderToken}`)
+      .send({ userId: outsiderId, role: 'member' });
+    assert.strictEqual(teamRes.status, 403);
+
+    // 2. Cannot update seeded project 1
+    const projRes = await request(app)
+      .put('/api/projects/1')
+      .set('Authorization', `Bearer ${outsiderToken}`)
+      .send({ name: 'Hijacked Project' });
+    assert.strictEqual(projRes.status, 403);
+
+    // 3. Cannot create task on seeded project 1
+    const taskRes = await request(app)
+      .post('/api/tasks')
+      .set('Authorization', `Bearer ${outsiderToken}`)
+      .send({ projectId: 1, title: 'Unauthorized Task' });
+    assert.strictEqual(taskRes.status, 403);
+
+    // 4. Cannot read chat channels of seeded project 1
+    const chatRes = await request(app)
+      .get('/api/chat/projects/1/channels')
+      .set('Authorization', `Bearer ${outsiderToken}`);
+    assert.strictEqual(chatRes.status, 403);
+
+    // 5. Cannot sync GitHub repo of seeded project 1
+    const ghRes = await request(app)
+      .post('/api/github/1/sync')
+      .set('Authorization', `Bearer ${outsiderToken}`);
+    assert.strictEqual(ghRes.status, 403);
+
+    // 6. Cannot view analytics of seeded project 1
+    const analyticsRes = await request(app)
+      .get('/api/progress/analytics/1')
+      .set('Authorization', `Bearer ${outsiderToken}`);
+    assert.strictEqual(analyticsRes.status, 403);
+  });
 });
