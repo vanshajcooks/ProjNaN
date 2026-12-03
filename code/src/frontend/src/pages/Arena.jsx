@@ -7,12 +7,20 @@ import {
   Check,
   X,
   ArrowRight,
+  Plus,
+  Trash2,
 } from "lucide-react";
 import Sidebar from "../components/sidebar";
+import { useAuth } from "../context/AuthContext";
 import { api } from "../api/client";
 
 function Arena() {
+  const { user } = useAuth();
+  const isTeacher = user?.role === "teacher";
+
   const [userProjects, setUserProjects] = useState([]);
+  const [classes, setClasses] = useState([]);
+  const [selectedClassId, setSelectedClassId] = useState("");
   const [dashboardData, setDashboardData] = useState(null);
   const [challenges, setChallenges] = useState([]);
   const [leaderboard, setLeaderboard] = useState([]);
@@ -26,19 +34,32 @@ function Arena() {
   const [submitting, setSubmitting] = useState(false);
   const [bannerMessage, setBannerMessage] = useState("");
 
-  const loadArenaData = async () => {
+  // Teacher Create Challenge modal
+  const [showCreateModal, setShowCreateModal] = useState(false);
+  const [newTitle, setNewTitle] = useState("");
+  const [newDesc, setNewDesc] = useState("");
+  const [newXp, setNewXp] = useState(150);
+  const [newTag, setNewTag] = useState("Challenge");
+  const [newDifficulty, setNewDifficulty] = useState("Medium");
+  const [creating, setCreating] = useState(false);
+
+  const loadArenaData = async (classFilter = selectedClassId) => {
     try {
       setLoading(true);
-      const [projsRes, dashRes, arenaRes, leaderRes, achRes] = await Promise.allSettled([
+      const [projsRes, classRes, dashRes, arenaRes, leaderRes, achRes] = await Promise.allSettled([
         api.projects.getMy(),
+        api.classes.getAll(),
         api.progress.getDashboard(),
         api.gamification.getArena(),
-        api.gamification.getLeaderboard(10),
+        api.gamification.getLeaderboard(10, classFilter || null),
         api.gamification.getAchievements(),
       ]);
 
       if (projsRes.status === "fulfilled" && projsRes.value?.success) {
         setUserProjects(projsRes.value.data || []);
+      }
+      if (classRes.status === "fulfilled" && classRes.value?.success) {
+        setClasses(classRes.value.data || []);
       }
       if (dashRes.status === "fulfilled" && dashRes.value?.success) {
         setDashboardData(dashRes.value.data);
@@ -62,6 +83,56 @@ function Arena() {
   useEffect(() => {
     loadArenaData();
   }, []);
+
+  const handleClassFilterChange = async (e) => {
+    const val = e.target.value;
+    setSelectedClassId(val);
+    try {
+      const res = await api.gamification.getLeaderboard(10, val || null);
+      if (res?.success) setLeaderboard(res.data || []);
+    } catch (err) {
+      console.error("Failed to filter leaderboard:", err);
+    }
+  };
+
+  const handleCreateChallenge = async (e) => {
+    e.preventDefault();
+    setCreating(true);
+    try {
+      await api.gamification.createChallenge({
+        title: newTitle,
+        description: newDesc,
+        xpReward: Number(newXp) || 150,
+        tag: newTag,
+        difficulty: newDifficulty,
+      });
+      setShowCreateModal(false);
+      setNewTitle("");
+      setNewDesc("");
+      setNewXp(150);
+      setNewTag("Challenge");
+      setNewDifficulty("Medium");
+      setBannerMessage("New Arena challenge created!");
+      loadArenaData();
+      setTimeout(() => setBannerMessage(""), 4000);
+    } catch (err) {
+      alert(err.message || "Failed to create challenge.");
+    } finally {
+      setCreating(false);
+    }
+  };
+
+  const handleDeleteChallenge = async (challengeId) => {
+    if (!window.confirm("Delete this Arena challenge?")) return;
+    try {
+      await api.gamification.deleteChallenge(challengeId);
+      setBannerMessage("Challenge deleted.");
+      loadArenaData();
+      setTimeout(() => setBannerMessage(""), 4000);
+    } catch (err) {
+      alert(err.message || "Failed to delete challenge.");
+    }
+  };
 
   const handleAcceptChallenge = async (challengeId) => {
     try {
@@ -107,15 +178,27 @@ function Arena() {
 
         <div className="dashboard-content">
           <section className="welcome-section">
-            <div>
-              <div className="welcome-label">COMPETITIVE CODE SPRINT</div>
-              <h1 style={{ display: "flex", alignItems: "center", gap: "10px" }}>
-                <span>Weekly Arena</span>
-                <Zap size={22} color="#f59e0b" />
-              </h1>
-              <p className="welcome-description">
-                Tackle weekly software engineering challenges, submit PR/commit evidence to earn bonus XP, and climb the developer leaderboard.
-              </p>
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: "16px", flexWrap: "wrap" }}>
+              <div>
+                <div className="welcome-label">COMPETITIVE CODE SPRINT</div>
+                <h1 style={{ display: "flex", alignItems: "center", gap: "10px" }}>
+                  <span>Weekly Arena</span>
+                  <Zap size={22} color="#f59e0b" />
+                </h1>
+                <p className="welcome-description">
+                  Tackle weekly software engineering challenges, submit PR/commit evidence to earn bonus XP, and climb the developer leaderboard.
+                </p>
+              </div>
+              {isTeacher && (
+                <button
+                  onClick={() => setShowCreateModal(true)}
+                  className="primary-button"
+                  style={{ display: "inline-flex", alignItems: "center", gap: "6px", padding: "10px 16px", fontSize: "12.5px" }}
+                >
+                  <Plus size={15} />
+                  <span>New Challenge</span>
+                </button>
+              )}
             </div>
           </section>
 
@@ -271,7 +354,26 @@ function Arena() {
                           >
                             {c.tag || "Challenge"} · {c.difficulty || "Standard"}
                           </span>
-                          <span style={{ color: "var(--pillar-amber)", fontFamily: "var(--font-mono)", fontSize: "13px", fontWeight: "800" }}>+{c.xp_reward} XP</span>
+                          <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+                            <span style={{ color: "var(--pillar-amber)", fontFamily: "var(--font-mono)", fontSize: "13px", fontWeight: "800" }}>+{c.xp_reward} XP</span>
+                            {isTeacher && (
+                              <button
+                                onClick={() => handleDeleteChallenge(c.id)}
+                                title="Delete challenge"
+                                style={{
+                                  background: "none",
+                                  border: "none",
+                                  color: "#f87171",
+                                  cursor: "pointer",
+                                  padding: "2px",
+                                  display: "inline-flex",
+                                  alignItems: "center",
+                                }}
+                              >
+                                <Trash2 size={14} />
+                              </button>
+                            )}
+                          </div>
                         </div>
                         <h3 style={{ margin: "0 0 6px", fontSize: "17px", fontFamily: "var(--font-display)", fontWeight: "700", color: "var(--text-primary)" }}>{c.title}</h3>
                         <p style={{ margin: 0, color: "var(--text-secondary)", fontSize: "12px", lineHeight: "1.5" }}>
@@ -389,13 +491,34 @@ function Arena() {
                 boxShadow: "var(--shadow-card)",
               }}
             >
-              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "20px" }}>
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "20px", gap: "12px", flexWrap: "wrap" }}>
                 <div>
                   <h3 style={{ margin: "0 0 4px", fontSize: "20px", fontFamily: "var(--font-display)", fontWeight: "800", textTransform: "uppercase" }}>Student Developer Rankings</h3>
                   <p style={{ margin: 0, color: "var(--text-secondary)", fontSize: "13px" }}>
                     Ranked by total earned XP and verified software contributions.
                   </p>
                 </div>
+                <select
+                  value={selectedClassId}
+                  onChange={handleClassFilterChange}
+                  style={{
+                    padding: "8px 12px",
+                    borderRadius: "8px",
+                    border: "1.5px solid var(--border-medium)",
+                    background: "var(--bg-surface-subtle)",
+                    color: "var(--text-primary)",
+                    fontFamily: "var(--font-mono)",
+                    fontSize: "12px",
+                    cursor: "pointer",
+                  }}
+                >
+                  <option value="">All Classes (Global)</option>
+                  {classes.map((cls) => (
+                    <option key={cls.id} value={cls.id}>
+                      {cls.name} ({cls.code})
+                    </option>
+                  ))}
+                </select>
               </div>
 
               <div style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
@@ -442,7 +565,8 @@ function Arena() {
                           <div>
                             <strong style={{ fontSize: "14px", color: "var(--text-primary)", display: "block" }}>{student.name}</strong>
                             <span style={{ fontSize: "11px", color: "var(--text-secondary)" }}>
-                              @{student.username} · {student.rank || "Student"} · {student.challenges_completed || 0} arena challenges completed
+                              @{student.username} · {student.rank || "Student"} · {student.challenges_completed || 0} challenges · {student.badge_count || 0} badges
+                              {student.badges?.length > 0 && ` (${student.badges.map((b) => b.badge_icon).join(" ")})`}
                             </span>
                           </div>
                         </div>
@@ -616,6 +740,87 @@ function Arena() {
                   disabled={submitting}
                 >
                   {submitting ? "Claiming..." : "Submit & Claim XP"}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* TEACHER CREATE CHALLENGE MODAL */}
+      {showCreateModal && (
+        <div
+          style={{
+            position: "fixed",
+            inset: 0,
+            background: "rgba(0,0,0,0.7)",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            zIndex: 1000,
+            padding: "20px",
+          }}
+        >
+          <div
+            style={{
+              width: "100%",
+              maxWidth: "460px",
+              background: "#13141a",
+              border: "1px solid #262934",
+              borderRadius: "14px",
+              padding: "24px",
+            }}
+          >
+            <h3 style={{ margin: "0 0 14px", fontSize: "17px", color: "#fff" }}>Create Arena Challenge</h3>
+            <form onSubmit={handleCreateChallenge}>
+              <input
+                type="text"
+                placeholder="Challenge title"
+                value={newTitle}
+                onChange={(e) => setNewTitle(e.target.value)}
+                required
+                style={{ width: "100%", padding: "10px", borderRadius: "7px", border: "1px solid #2b2e38", background: "#0b0c10", color: "#eeeeef", fontSize: "12px", marginBottom: "10px" }}
+              />
+              <textarea
+                rows="3"
+                placeholder="Description & completion criteria"
+                value={newDesc}
+                onChange={(e) => setNewDesc(e.target.value)}
+                required
+                style={{ width: "100%", padding: "10px", borderRadius: "7px", border: "1px solid #2b2e38", background: "#0b0c10", color: "#eeeeef", fontSize: "12px", marginBottom: "10px", fontFamily: "inherit" }}
+              />
+              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: "8px", marginBottom: "16px" }}>
+                <input
+                  type="number"
+                  min="10"
+                  placeholder="XP"
+                  value={newXp}
+                  onChange={(e) => setNewXp(e.target.value)}
+                  style={{ padding: "8px", borderRadius: "7px", border: "1px solid #2b2e38", background: "#0b0c10", color: "#eeeeef", fontSize: "12px" }}
+                />
+                <input
+                  type="text"
+                  placeholder="Tag (e.g. Testing)"
+                  value={newTag}
+                  onChange={(e) => setNewTag(e.target.value)}
+                  style={{ padding: "8px", borderRadius: "7px", border: "1px solid #2b2e38", background: "#0b0c10", color: "#eeeeef", fontSize: "12px" }}
+                />
+                <select
+                  value={newDifficulty}
+                  onChange={(e) => setNewDifficulty(e.target.value)}
+                  style={{ padding: "8px", borderRadius: "7px", border: "1px solid #2b2e38", background: "#0b0c10", color: "#eeeeef", fontSize: "12px" }}
+                >
+                  <option value="Easy">Easy</option>
+                  <option value="Medium">Medium</option>
+                  <option value="Hard">Hard</option>
+                </select>
+              </div>
+              <div style={{ display: "flex", gap: "10px" }}>
+                <button type="button" onClick={() => setShowCreateModal(false)} className="secondary-button" style={{ flex: 1 }}>
+                  Cancel
+                </button>
+                <button type="submit" className="primary-button" style={{ flex: 1 }} disabled={creating}>
+                  {creating ? "Creating..." : "Create Challenge"}
                 </button>
               </div>
             </form>

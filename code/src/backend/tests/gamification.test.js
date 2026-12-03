@@ -132,5 +132,71 @@ describe('Gamification & Arena Integration', () => {
     assert.strictEqual(meRes.status, 200);
     assert.strictEqual(meRes.body.data.rank, calculateRankForXp(meRes.body.data.xp));
   });
+
+  test('Phase 5: Arena evidence validation, duplicate completion block, class leaderboard & teacher CRUD', async () => {
+    // 1. Empty evidence returns 400
+    const emptyEvRes = await request(app)
+      .post(`/api/gamification/arena/${challengeToTest.id}/complete`)
+      .set('Authorization', `Bearer ${studentToken}`)
+      .send({ evidence: '   ' });
+    assert.strictEqual(emptyEvRes.status, 400);
+
+    // 2. Duplicate completion returns 409 (already completed earlier in this suite)
+    const dupRes = await request(app)
+      .post(`/api/gamification/arena/${challengeToTest.id}/complete`)
+      .set('Authorization', `Bearer ${studentToken}`)
+      .send({ evidence: 'Trying to farm XP twice' });
+    assert.strictEqual(dupRes.status, 409);
+
+    // 3. Leaderboard includes badge_count, badges, and supports ?classId=1
+    const lbRes = await request(app)
+      .get('/api/gamification/leaderboard?classId=1')
+      .set('Authorization', `Bearer ${studentToken}`);
+    assert.strictEqual(lbRes.status, 200);
+    assert.ok(Array.isArray(lbRes.body.data));
+    assert.ok(lbRes.body.data.length > 0);
+    assert.strictEqual(typeof lbRes.body.data[0].badge_count, 'number');
+    assert.ok(Array.isArray(lbRes.body.data[0].badges));
+
+    // 4. Student cannot create Arena challenge (403)
+    const studentCreateRes = await request(app)
+      .post('/api/gamification/arena')
+      .set('Authorization', `Bearer ${studentToken}`)
+      .send({ title: 'Unauthorized', description: 'Nope', xpReward: 100 });
+    assert.strictEqual(studentCreateRes.status, 403);
+
+    // 5. Teacher can create, update, and delete an Arena challenge
+    const teacherLogin = await request(app)
+      .post('/api/auth/login')
+      .send({ email: 'teacher@example.com', password: 'Password123!' });
+    assert.strictEqual(teacherLogin.status, 200);
+    const teacherToken = teacherLogin.body.data.token;
+
+    const createRes = await request(app)
+      .post('/api/gamification/arena')
+      .set('Authorization', `Bearer ${teacherToken}`)
+      .send({
+        title: 'Write Integration Tests',
+        description: 'Cover all Phase 5 endpoints',
+        xpReward: 200,
+        tag: 'Testing',
+        difficulty: 'Medium',
+      });
+    assert.strictEqual(createRes.status, 201);
+    const customId = createRes.body.data.id;
+
+    const updateRes = await request(app)
+      .put(`/api/gamification/arena/${customId}`)
+      .set('Authorization', `Bearer ${teacherToken}`)
+      .send({ xpReward: 250, difficulty: 'Hard' });
+    assert.strictEqual(updateRes.status, 200);
+    assert.strictEqual(updateRes.body.data.xp_reward, 250);
+    assert.strictEqual(updateRes.body.data.difficulty, 'Hard');
+
+    const delRes = await request(app)
+      .delete(`/api/gamification/arena/${customId}`)
+      .set('Authorization', `Bearer ${teacherToken}`);
+    assert.strictEqual(delRes.status, 200);
+  });
 });
 

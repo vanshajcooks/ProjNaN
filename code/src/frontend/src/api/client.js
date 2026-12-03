@@ -286,6 +286,20 @@ export const api = {
 
   gamification: {
     getArena: () => request('/gamification/arena'),
+    createChallenge: (data) =>
+      request('/gamification/arena', {
+        method: 'POST',
+        body: JSON.stringify(data),
+      }),
+    updateChallenge: (id, data) =>
+      request(`/gamification/arena/${id}`, {
+        method: 'PUT',
+        body: JSON.stringify(data),
+      }),
+    deleteChallenge: (id) =>
+      request(`/gamification/arena/${id}`, {
+        method: 'DELETE',
+      }),
     acceptChallenge: (challengeId) =>
       request(`/gamification/arena/${challengeId}/accept`, {
         method: 'POST',
@@ -295,7 +309,10 @@ export const api = {
         method: 'POST',
         body: JSON.stringify({ evidence }),
       }),
-    getLeaderboard: (limit = 10) => request(`/gamification/leaderboard?limit=${limit}`),
+    getLeaderboard: (limit = 10, classId = null) => {
+      const qs = new URLSearchParams({ limit, ...(classId ? { classId } : {}) }).toString();
+      return request(`/gamification/leaderboard?${qs}`);
+    },
     getAchievements: () => request('/gamification/achievements'),
   },
 
