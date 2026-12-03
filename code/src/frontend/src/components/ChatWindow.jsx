@@ -100,35 +100,9 @@ function ChatWindow() {
 
   // Load messages when activeChannel changes
   useEffect(() => {
-    if (!activeChannel || typeof activeChannel.id === "string") {
-      // Static mock messages fallback if no DB channel
+    if (!selectedProject || !activeChannel || typeof activeChannel.id !== "number") {
       Promise.resolve().then(() => {
-        setMessages([
-          {
-            id: 1,
-            sender: "Aryan",
-            initials: "AR",
-            message: "Welcome to the project group! Let's build together.",
-            time: "4:02 PM",
-            own: user?.name?.startsWith("Aryan"),
-          },
-          {
-            id: 2,
-            sender: "Rahul",
-            initials: "RK",
-            message: "I have started working on the backend API. I will push the authentication routes soon.",
-            time: "4:05 PM",
-            own: false,
-          },
-          {
-            id: 3,
-            sender: "Priya",
-            initials: "PS",
-            message: "Great! I will start working on the interview UI and candidate dashboard.",
-            time: "4:07 PM",
-            own: false,
-          },
-        ]);
+        setMessages([]);
         setLoading(false);
       });
       return;
@@ -151,7 +125,7 @@ function ChatWindow() {
         .finally(() => setLoading(false));
     }, 0);
     return () => clearTimeout(t);
-  }, [activeChannel, user]);
+  }, [selectedProject, activeChannel, user]);
 
   // Real-time Server-Sent Events (SSE) subscription for active channel
   useEffect(() => {
@@ -231,7 +205,7 @@ function ChatWindow() {
       eventSource.close();
       setIsRealtimeLive(false);
     };
-  }, [activeChannel, user]);
+  }, [selectedProject, activeChannel, user]);
 
   const handleSendMessage = async (text) => {
     if (!text.trim()) return;
@@ -469,22 +443,24 @@ function ChatWindow() {
           <div className="chat-header-left">
             <div className="channel-avatar">#</div>
             <div>
-              <h1>{activeChannel?.name || "General"}</h1>
-              <p>{selectedProject?.name || "AI Interview Platform"}</p>
+              <h1>{selectedProject ? (activeChannel?.name || "General") : "Team Chat"}</h1>
+              <p>{selectedProject?.name || "No active project workspace"}</p>
             </div>
           </div>
 
           <div className="chat-header-right">
-            <div className="online-users" style={{ display: "inline-flex", alignItems: "center", gap: "6px" }}>
-              <span
-                className="status-dot"
-                style={{
-                  backgroundColor: isRealtimeLive ? "#22c55e" : "#eab308",
-                  boxShadow: isRealtimeLive ? "0 0 8px rgba(34, 197, 94, 0.7)" : "none",
-                }}
-              />
-              <span>{isRealtimeLive ? "Live Sync (Connected)" : "Connecting..."}</span>
-            </div>
+            {selectedProject && (
+              <div className="online-users" style={{ display: "inline-flex", alignItems: "center", gap: "6px" }}>
+                <span
+                  className="status-dot"
+                  style={{
+                    backgroundColor: isRealtimeLive ? "#22c55e" : "#eab308",
+                    boxShadow: isRealtimeLive ? "0 0 8px rgba(34, 197, 94, 0.7)" : "none",
+                  }}
+                />
+                <span>{isRealtimeLive ? "Live Sync (Connected)" : "Connecting..."}</span>
+              </div>
+            )}
             <div className="encrypted-badge" style={{ display: "inline-flex", alignItems: "center", gap: "5px" }}>
               <Lock size={12} />
               <span>End-to-end encrypted</span>
@@ -505,22 +481,49 @@ function ChatWindow() {
 
         {/* Messages */}
         <section className="messages-container">
-          <div className="date-divider">
-            <span />
-            <p>TODAY</p>
-            <span />
-          </div>
+          {!selectedProject ? (
+            <div style={{ textAlign: "center", padding: "64px 20px", color: "var(--text-secondary)" }}>
+              <h3 style={{ margin: "0 0 8px", color: "var(--text-primary)", fontSize: "16px" }}>No project workspace yet</h3>
+              <p style={{ margin: "0 0 20px", fontSize: "13px", color: "var(--text-muted)" }}>
+                Join a class or create a project from your Dashboard to unlock team chat channels.
+              </p>
+              <button
+                type="button"
+                onClick={() => navigate("/dashboard")}
+                className="primary-button"
+                style={{ padding: "10px 18px", fontSize: "12.5px" }}
+              >
+                Go to Dashboard
+              </button>
+            </div>
+          ) : (
+            <>
+              <div className="date-divider">
+                <span />
+                <p>TODAY</p>
+                <span />
+              </div>
 
-          {messages.map((message) => (
-            <MessageBubble key={message.id} message={message} />
-          ))}
+              {messages.length > 0 ? (
+                messages.map((message) => (
+                  <MessageBubble key={message.id} message={message} />
+                ))
+              ) : (
+                <div style={{ textAlign: "center", padding: "40px 20px", color: "var(--text-muted)", fontSize: "13px" }}>
+                  No messages in #{activeChannel?.name || "general"} yet. Start the conversation below.
+                </div>
+              )}
+            </>
+          )}
         </section>
 
         {/* Input */}
-        <ChatInput
-          onSend={handleSendMessage}
-          channelName={activeChannel?.slug || activeChannel?.name?.toLowerCase() || "general"}
-        />
+        {selectedProject && activeChannel && (
+          <ChatInput
+            onSend={handleSendMessage}
+            channelName={activeChannel?.slug || activeChannel?.name?.toLowerCase() || "general"}
+          />
+        )}
 
         <div className="chat-footer">
           ProjNaN secure project communication
