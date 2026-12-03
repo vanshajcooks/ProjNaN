@@ -3,6 +3,7 @@ import assert from 'node:assert';
 import request from 'supertest';
 import { app } from '../src/app.js';
 import { runMigrations } from '../src/db/migrate.js';
+import { calculateRankForXp } from '../src/utils/xpUtils.js';
 
 describe('Gamification & Arena Integration', () => {
   before(() => {
@@ -94,6 +95,42 @@ describe('Gamification & Arena Integration', () => {
     assert.ok(res.body.data.length > 0);
     const titles = res.body.data.map(a => a.title);
     assert.ok(titles.includes('Gladiator') || titles.includes('First Step'));
+  });
+
+  test('Rank tier progression follows SRS FR-9.3 thresholds', async () => {
+    assert.strictEqual(calculateRankForXp(0), 'Novice');
+    assert.strictEqual(calculateRankForXp(249), 'Novice');
+    assert.strictEqual(calculateRankForXp(250), 'Explorer');
+    assert.strictEqual(calculateRankForXp(500), 'Contributor');
+    assert.strictEqual(calculateRankForXp(1000), 'Expert');
+    assert.strictEqual(calculateRankForXp(2000), 'Master');
+
+    // Register a fresh student and verify initial rank is Novice, then increases on challenge completion
+    const unique = Date.now();
+    const regRes = await request(app)
+      .post('/api/auth/register')
+      .send({
+        name: 'Rank Tester',
+        username: `ranktester_${unique}`,
+        email: `ranktester_${unique}@example.com`,
+        password: 'Password123!',
+        role: 'student',
+      });
+    assert.strictEqual(regRes.status, 201);
+    assert.strictEqual(regRes.body.data.user.rank, 'Novice');
+
+    const freshToken = regRes.body.data.token;
+    const hardChallenge = challenges.find((c) => c.xp_reward >= 250) || challenges[0];
+    await request(app)
+      .post(`/api/gamification/arena/${hardChallenge.id}/complete`)
+      .set('Authorization', `Bearer ${freshToken}`)
+      .send({ evidence: 'Completed hard challenge with tests.' });
+
+    const meRes = await request(app)
+      .get('/api/auth/me')
+      .set('Authorization', `Bearer ${freshToken}`);
+    assert.strictEqual(meRes.status, 200);
+    assert.strictEqual(meRes.body.data.rank, calculateRankForXp(meRes.body.data.xp));
   });
 });
 

@@ -230,7 +230,13 @@ function Project() {
 
   const handleConfirmVerification = async (taskId, approved) => {
     try {
-      await api.tasks.confirmVerification(taskId, approved);
+      let feedbackNote;
+      if (!approved) {
+        const note = window.prompt("Reason for rejecting this task verification (optional):");
+        if (note === null) return; // Cancelled
+        feedbackNote = note.trim() || undefined;
+      }
+      await api.tasks.confirmVerification(taskId, approved, feedbackNote);
       loadProjectData();
     } catch (err) {
       alert(err.message || "Failed to confirm verification.");
@@ -435,7 +441,8 @@ function Project() {
                       task={task}
                       onStatusChange={handleStatusChange}
                       onSubmitEvidence={handleOpenEvidence}
-                      onConfirmVerification={handleConfirmVerification}
+                      onConfirmVerification={user?.role === "teacher" ? handleConfirmVerification : undefined}
+                      isTeacher={user?.role === "teacher"}
                     />
                   ))
                 ) : (
@@ -567,12 +574,13 @@ function Project() {
                           fontWeight: "700",
                           padding: "2px 6px",
                           borderRadius: "4px",
-                          background: project.repository.sync_status === "failed" ? "rgba(239,68,68,0.2)" : "rgba(34,197,94,0.15)",
-                          color: project.repository.sync_status === "failed" ? "#f87171" : "#4ade80",
-                          border: `1px solid ${project.repository.sync_status === "failed" ? "#7f1d1d" : "#14532d"}`,
+                          background: project.repository.sync_status === "error" ? "rgba(239,68,68,0.2)" : "rgba(34,197,94,0.15)",
+                          color: project.repository.sync_status === "error" ? "#f87171" : "#4ade80",
+                          border: `1px solid ${project.repository.sync_status === "error" ? "#7f1d1d" : "#14532d"}`,
                         }}
+                        title={project.repository.sync_error || ""}
                       >
-                        ● {project.repository.sync_status === "synced" ? "Synced" : project.repository.sync_status === "syncing" ? "Syncing" : project.repository.sync_status === "failed" ? "Error" : "Linked"}
+                        ● {project.repository.sync_status === "synced" ? "Synced" : project.repository.sync_status === "syncing" ? "Syncing" : project.repository.sync_status === "error" ? "Error" : "Linked"}
                       </span>
                     </div>
 

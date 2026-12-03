@@ -55,7 +55,7 @@ export function createRateLimiter({
 
 export const authRateLimiter = createRateLimiter({
   windowMs: 15 * 60 * 1000,
-  max: 30,
+  max: 15,
   message: 'Too many authentication attempts. Please try again in 15 minutes.',
 });
 

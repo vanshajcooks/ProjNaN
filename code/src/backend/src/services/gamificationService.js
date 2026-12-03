@@ -1,4 +1,5 @@
 import { execute, queryAll, queryOne, transaction } from '../config/database.js';
+import { awardUserXp } from '../utils/xpUtils.js';
 
 export const gamificationService = {
   getArenaChallenges(userId) {
@@ -66,11 +67,7 @@ export const gamificationService = {
       );
 
       // Award XP and points
-      execute('UPDATE users SET xp = xp + ?, points = points + ? WHERE id = ?;', [
-        challenge.xp_reward,
-        challenge.xp_reward,
-        userId,
-      ]);
+      awardUserXp(userId, challenge.xp_reward, challenge.xp_reward);
 
       // Record contribution to user's active project or system project
       const userProj = queryOne(
@@ -143,11 +140,7 @@ export const gamificationService = {
       );
 
       if (xpReward > 0) {
-        execute('UPDATE users SET xp = xp + ?, points = points + ? WHERE id = ?;', [
-          xpReward,
-          xpReward,
-          userId,
-        ]);
+        awardUserXp(userId, xpReward, xpReward);
       }
 
       return { id: Number(res.lastInsertRowid), unlocked: true, xpReward };

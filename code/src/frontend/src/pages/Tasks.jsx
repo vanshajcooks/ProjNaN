@@ -1,10 +1,13 @@
 import { useState, useEffect } from "react";
 import Sidebar from "../components/sidebar";
 import Taskcard from "../components/Taskcard";
+import { useAuth } from "../context/AuthContext";
 import { api } from "../api/client";
 import { CheckSquare, Plus, User, Globe, X } from "lucide-react";
 
 function Tasks() {
+  const { user } = useAuth();
+  const isTeacher = user?.role === "teacher";
   const [tasks, setTasks] = useState([]);
   const [projects, setProjects] = useState([]);
   const [activeTab, setActiveTab] = useState("all");
@@ -62,6 +65,21 @@ function Tasks() {
       loadData();
     } catch (err) {
       alert(err.message || "Failed to update task status.");
+    }
+  };
+
+  const handleConfirmVerification = async (taskId, approved) => {
+    try {
+      let feedbackNote;
+      if (!approved) {
+        const note = window.prompt("Reason for rejecting this task verification (optional):");
+        if (note === null) return; // Cancelled
+        feedbackNote = note.trim() || undefined;
+      }
+      await api.tasks.confirmVerification(taskId, approved, feedbackNote);
+      loadData();
+    } catch (err) {
+      alert(err.message || "Failed to confirm verification.");
     }
   };
 
@@ -261,6 +279,8 @@ function Tasks() {
                   task={task}
                   onStatusChange={handleStatusChange}
                   onSubmitEvidence={handleOpenEvidence}
+                  onConfirmVerification={isTeacher ? handleConfirmVerification : undefined}
+                  isTeacher={isTeacher}
                 />
               ))}
             </div>
