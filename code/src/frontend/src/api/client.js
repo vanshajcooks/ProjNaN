@@ -138,6 +138,10 @@ export const api = {
       request(`/teams/${id}`, {
         method: 'DELETE',
       }),
+    join: (id) =>
+      request(`/teams/${id}/join`, {
+        method: 'POST',
+      }),
     leave: (id) =>
       request(`/teams/${id}/leave`, {
         method: 'POST',

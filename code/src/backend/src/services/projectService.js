@@ -115,7 +115,7 @@ export const projectService = {
 
   getProjectById(projectId) {
     const project = queryOne(
-      `SELECT p.*, COALESCE(t.name, 'General Team') as team_name, COALESCE(c.name, 'General Class') as class_name
+      `SELECT p.*, COALESCE(t.name, 'General Team') as team_name, t.leader_id as team_leader_id, COALESCE(c.name, 'General Class') as class_name
        FROM projects p
        LEFT JOIN teams t ON p.team_id = t.id
        LEFT JOIN classes c ON p.class_id = c.id

@@ -28,6 +28,47 @@ function matchProjectTeamMember(projectId, authorLogin) {
   );
 }
 
+const ACTIVITY_XP_MAP = {
+  commit: { activityType: 'github_commit', xp: 15 },
+  pull_request: { activityType: 'github_pr', xp: 25 },
+  issue: { activityType: 'github_issue', xp: 10 },
+};
+
+function reconcileUnattributedActivities(repositoryId, projectId) {
+  const unattributed = queryAll(
+    `SELECT id, activity_type, title, commit_hash, pr_number, issue_number, branch, author_username
+     FROM github_activities
+     WHERE repository_id = ? AND user_id IS NULL;`,
+    [repositoryId]
+  );
+
+  for (const act of unattributed) {
+    const matched = matchProjectTeamMember(projectId, act.author_username);
+    if (!matched?.id) continue;
+
+    execute('UPDATE github_activities SET user_id = ? WHERE id = ?;', [matched.id, act.id]);
+    const rule = ACTIVITY_XP_MAP[act.activity_type];
+    if (!rule) continue;
+
+    let externalId = null;
+    if (act.activity_type === 'commit' && act.commit_hash) externalId = `commit:${act.commit_hash}`;
+    else if (act.activity_type === 'pull_request' && act.pr_number) externalId = `pr:${repositoryId}:${act.pr_number}`;
+    else if (act.activity_type === 'issue' && act.issue_number) externalId = `issue:${repositoryId}:${act.issue_number}`;
+    if (!externalId) continue;
+
+    progressService.recordContribution({
+      userId: matched.id,
+      projectId,
+      activityType: rule.activityType,
+      points: rule.xp,
+      xp: rule.xp,
+      description: `${act.activity_type.replace('_', ' ')}: ${(act.title || '').substring(0, 80)}`,
+      externalId,
+      metadata: { author: act.author_username, branch: act.branch, retroactive: true },
+    });
+  }
+}
+
 export const githubService = {
   connectRepository({ projectId, repoUrl, defaultBranch = 'main', accessToken, userId = null }) {
     if (!projectId || !repoUrl) {
@@ -289,6 +330,9 @@ export const githubService = {
           }
         }
       }
+
+      // Backfill any previously synced unattributed activities if a member linked their GitHub username
+      reconcileUnattributedActivities(repo.id, projectId);
 
       // Ensure at least one initial baseline activity if none exists
       const existingTotal = queryOne('SELECT COUNT(*) as count FROM github_activities WHERE repository_id = ?;', [repo.id])?.count || 0;

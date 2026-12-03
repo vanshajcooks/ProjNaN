@@ -1023,4 +1023,53 @@ describe('Core Workflow Integration: Classes, Teams, Projects & Tasks', () => {
       .send({ projectId: guardProjId, activityType: 'commit', points: 999, xp: 9999 });
     assert.strictEqual(contribRes.status, 403);
   });
+
+  test('Enrolled student can join a teacher-created team and cannot delete team project as non-leader', async () => {
+    const clsRes = await request(app)
+      .post('/api/classes')
+      .set('Authorization', `Bearer ${teacherToken}`)
+      .send({ name: 'Team Join Class' });
+    assert.strictEqual(clsRes.status, 201);
+    const joinClsId = clsRes.body.data.id;
+
+    // Teacher creates a team in that class
+    const tTeamRes = await request(app)
+      .post('/api/teams')
+      .set('Authorization', `Bearer ${teacherToken}`)
+      .send({ name: 'Mam Team Alpha', classId: joinClsId });
+    assert.strictEqual(tTeamRes.status, 201);
+    const mamTeamId = tTeamRes.body.data.id;
+
+    // Student not yet enrolled in class cannot join team
+    const unEnrolledJoin = await request(app)
+      .post(`/api/teams/${mamTeamId}/join`)
+      .set('Authorization', `Bearer ${studentToken}`);
+    assert.strictEqual(unEnrolledJoin.status, 403);
+
+    // Student enrolls in class and joins Mam Team Alpha
+    const enrollRes = await request(app)
+      .post('/api/classes/join')
+      .set('Authorization', `Bearer ${studentToken}`)
+      .send({ code: clsRes.body.data.code });
+    assert.strictEqual(enrollRes.status, 200);
+
+    const joinTeamRes = await request(app)
+      .post(`/api/teams/${mamTeamId}/join`)
+      .set('Authorization', `Bearer ${studentToken}`);
+    assert.strictEqual(joinTeamRes.status, 200);
+    assert.ok(joinTeamRes.body.data.members.some((m) => m.role === 'student'));
+
+    // Teacher creates a project under Mam Team Alpha; non-leader student cannot delete it
+    const projRes = await request(app)
+      .post('/api/projects')
+      .set('Authorization', `Bearer ${teacherToken}`)
+      .send({ name: 'FinBud Test', teamId: mamTeamId, classId: joinClsId });
+    assert.strictEqual(projRes.status, 201);
+    assert.ok(projRes.body.data.team_leader_id);
+
+    const delAttempt = await request(app)
+      .delete(`/api/projects/${projRes.body.data.id}`)
+      .set('Authorization', `Bearer ${studentToken}`);
+    assert.strictEqual(delAttempt.status, 403);
+  });
 });

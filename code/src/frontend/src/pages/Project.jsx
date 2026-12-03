@@ -395,23 +395,25 @@ function Project() {
                 >
                   ● {project.status?.toUpperCase()}
                 </span>
-                <button
-                  type="button"
-                  onClick={handleDeleteProject}
-                  title="Delete project"
-                  className="secondary-button"
-                  style={{
-                    padding: "6px 10px",
-                    fontSize: "11px",
-                    color: "#f87171",
-                    display: "inline-flex",
-                    alignItems: "center",
-                    gap: "5px",
-                  }}
-                >
-                  <Trash2 size={13} />
-                  <span>Delete</span>
-                </button>
+                {(user?.role === "teacher" || Number(project?.team_leader_id) === Number(user?.id)) && (
+                  <button
+                    type="button"
+                    onClick={handleDeleteProject}
+                    title="Delete project"
+                    className="secondary-button"
+                    style={{
+                      padding: "6px 10px",
+                      fontSize: "11px",
+                      color: "#f87171",
+                      display: "inline-flex",
+                      alignItems: "center",
+                      gap: "5px",
+                    }}
+                  >
+                    <Trash2 size={13} />
+                    <span>Delete</span>
+                  </button>
+                )}
               </div>
             </div>
 

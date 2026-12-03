@@ -94,17 +94,45 @@ export const teamService = {
 
     return queryAll(
       `SELECT DISTINCT t.id, t.name, t.class_id, t.leader_id, t.created_at,
-              c.name as class_name, COALESCE(tm.role, 'member') as member_role,
+              c.name as class_name, COALESCE(tm.role, 'none') as member_role,
+              CASE WHEN tm.user_id IS NOT NULL THEN 1 ELSE 0 END as is_member,
               (SELECT COUNT(*) FROM team_members WHERE team_id = t.id) as member_count,
               (SELECT COUNT(*) FROM projects WHERE team_id = t.id) as project_count
        FROM teams t
        JOIN classes c ON t.class_id = c.id
-       LEFT JOIN team_members tm ON t.id = tm.team_id
+       LEFT JOIN team_members tm ON t.id = tm.team_id AND tm.user_id = ?
        LEFT JOIN class_members cm ON t.class_id = cm.class_id
        WHERE tm.user_id = ? OR cm.user_id = ?
        ORDER BY t.created_at DESC;`,
-      [userId, userId]
+      [userId, userId, userId]
     );
+  },
+
+  joinTeam({ teamId, userId }) {
+    const team = queryOne('SELECT * FROM teams WHERE id = ?;', [teamId]);
+    if (!team) {
+      const err = new Error('Team not found.');
+      err.statusCode = 404;
+      throw err;
+    }
+
+    const classMember = queryOne(
+      'SELECT id FROM class_members WHERE class_id = ? AND user_id = ?;',
+      [team.class_id, userId]
+    );
+    if (!classMember) {
+      const err = new Error('You must join the class before joining this team.');
+      err.statusCode = 403;
+      throw err;
+    }
+
+    execute(
+      `INSERT OR IGNORE INTO team_members (team_id, user_id, role)
+       VALUES (?, ?, 'member');`,
+      [teamId, userId]
+    );
+
+    return this.getTeamById(teamId);
   },
 
   addMember({ teamId, userId, role = 'member', requesterId }) {

@@ -66,6 +66,24 @@ export const teamController = {
     }
   },
 
+  joinTeam(req, res, next) {
+    try {
+      const teamId = parseInt(req.params.id, 10);
+      const updated = teamService.joinTeam({
+        teamId,
+        userId: req.user.id,
+      });
+
+      res.status(200).json({
+        success: true,
+        message: 'Joined team successfully.',
+        data: updated,
+      });
+    } catch (error) {
+      next(error);
+    }
+  },
+
   removeMember(req, res, next) {
     try {
       const teamId = parseInt(req.params.id, 10);

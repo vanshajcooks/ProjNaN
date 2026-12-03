@@ -2,12 +2,34 @@ import { useState, useEffect } from "react";
 import Sidebar from "../components/sidebar";
 import { useAuth } from "../context/AuthContext";
 import { api } from "../api/client";
-import { Zap, Trophy, FolderKanban, GraduationCap, Bug, Wrench, Users, Award } from "lucide-react";
+import { Zap, Trophy, FolderKanban, GraduationCap, Bug, Wrench, Users, Award, GitBranch, Check } from "lucide-react";
 
 function Profile() {
-  const { user } = useAuth();
+  const { user, refreshUser } = useAuth();
   const [userProjects, setUserProjects] = useState([]);
   const [classes, setClasses] = useState([]);
+  const [githubUsername, setGithubUsername] = useState(user?.github_username || "");
+  const [bio, setBio] = useState(user?.bio || "");
+  const [savingProfile, setSavingProfile] = useState(false);
+  const [profileMessage, setProfileMessage] = useState("");
+
+  const handleSaveProfile = async (e) => {
+    e.preventDefault();
+    setSavingProfile(true);
+    setProfileMessage("");
+    try {
+      await api.auth.updateProfile({
+        github_username: githubUsername.trim(),
+        bio: bio.trim(),
+      });
+      await refreshUser();
+      setProfileMessage("Profile saved. Re-sync your project repository to claim GitHub commits.");
+    } catch (err) {
+      setProfileMessage(err.message || "Failed to save profile.");
+    } finally {
+      setSavingProfile(false);
+    }
+  };
 
   useEffect(() => {
     Promise.all([
@@ -97,9 +119,91 @@ function Profile() {
               </p>
               <p style={{ margin: "4px 0 0", color: "var(--text-muted)", fontSize: "12px" }}>
                 {user?.bio || "Educational Software Engineering Portfolio"}
+                {user?.github_username ? ` · GitHub: @${user.github_username}` : ""}
               </p>
             </div>
           </div>
+
+          {/* GITHUB IDENTITY & BIO SETTINGS */}
+          <form
+            onSubmit={handleSaveProfile}
+            style={{
+              padding: "24px 28px",
+              borderRadius: "16px",
+              background: "var(--bg-surface)",
+              border: "1.5px solid var(--border-medium)",
+              boxShadow: "var(--shadow-card)",
+              marginBottom: "32px",
+            }}
+          >
+            <div style={{ display: "flex", alignItems: "center", gap: "8px", marginBottom: "14px" }}>
+              <GitBranch size={16} color="var(--pillar-cobalt)" />
+              <h3 style={{ margin: 0, fontSize: "16px", fontFamily: "var(--font-display)", fontWeight: "800", textTransform: "uppercase" }}>
+                GitHub Identity &amp; Profile Settings
+              </h3>
+            </div>
+            <p style={{ margin: "0 0 16px", fontSize: "12px", color: "var(--text-secondary)" }}>
+              Set your exact GitHub username so commits, pull requests, and issues pushed to your team repository automatically award XP to your account.
+            </p>
+            <div style={{ display: "grid", gridTemplateColumns: "1fr 1.5fr", gap: "14px", marginBottom: "14px" }}>
+              <div>
+                <label style={{ display: "block", fontSize: "11px", fontWeight: "700", marginBottom: "6px", color: "var(--text-secondary)" }}>
+                  GitHub Username
+                </label>
+                <input
+                  type="text"
+                  placeholder="e.g. vanshajcooks"
+                  value={githubUsername}
+                  onChange={(e) => setGithubUsername(e.target.value)}
+                  style={{
+                    width: "100%",
+                    padding: "10px 12px",
+                    borderRadius: "8px",
+                    border: "1px solid var(--border-medium)",
+                    background: "var(--bg-surface-subtle)",
+                    color: "var(--text-primary)",
+                    fontSize: "13px",
+                    boxSizing: "border-box",
+                  }}
+                />
+              </div>
+              <div>
+                <label style={{ display: "block", fontSize: "11px", fontWeight: "700", marginBottom: "6px", color: "var(--text-secondary)" }}>
+                  Bio
+                </label>
+                <input
+                  type="text"
+                  placeholder="Short developer bio"
+                  value={bio}
+                  onChange={(e) => setBio(e.target.value)}
+                  style={{
+                    width: "100%",
+                    padding: "10px 12px",
+                    borderRadius: "8px",
+                    border: "1px solid var(--border-medium)",
+                    background: "var(--bg-surface-subtle)",
+                    color: "var(--text-primary)",
+                    fontSize: "13px",
+                    boxSizing: "border-box",
+                  }}
+                />
+              </div>
+            </div>
+            <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
+              <button
+                type="submit"
+                className="primary-button"
+                disabled={savingProfile}
+                style={{ padding: "8px 16px", fontSize: "12px", display: "inline-flex", alignItems: "center", gap: "6px" }}
+              >
+                <Check size={14} />
+                <span>{savingProfile ? "Saving..." : "Save Profile"}</span>
+              </button>
+              {profileMessage && (
+                <span style={{ fontSize: "12px", color: "var(--pillar-emerald-dark)" }}>{profileMessage}</span>
+              )}
+            </div>
+          </form>
 
           {/* STATS */}
           <div className="stats-grid" style={{ marginBottom: "32px" }}>

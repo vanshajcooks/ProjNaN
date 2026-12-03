@@ -180,6 +180,15 @@ function Dashboard() {
     }
   };
 
+  const handleJoinTeam = async (teamId) => {
+    try {
+      await api.teams.join(teamId);
+      loadDashboard();
+    } catch (err) {
+      alert(err.message || "Failed to join team.");
+    }
+  };
+
   const handleOpenRoster = async (classId) => {
     setSelectedClassIdForRoster(classId);
     setRosterLoading(true);
@@ -692,6 +701,78 @@ function Dashboard() {
                     </button>
                   </div>
                 )}
+              </div>
+            </section>
+          )}
+
+          {/* CLASS TEAMS (STUDENT) */}
+          {user?.role !== "teacher" && teams.length > 0 && (
+            <section className="dashboard-section" style={{ marginBottom: "28px" }}>
+              <div className="section-header-dashboard">
+                <div>
+                  <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
+                    <h2>Class Teams</h2>
+                    <span className="section-count-badge">{teams.length}</span>
+                  </div>
+                  <p>Teams in your enrolled classes. Join a team to collaborate on its projects.</p>
+                </div>
+              </div>
+
+              <div className="project-grid">
+                {teams.map((team) => (
+                  <div
+                    key={team.id}
+                    style={{
+                      padding: "18px 20px",
+                      borderRadius: "var(--radius-lg)",
+                      background: "var(--bg-surface)",
+                      border: "1.5px solid var(--border-medium)",
+                      boxShadow: "var(--shadow-card)",
+                      display: "flex",
+                      flexDirection: "column",
+                      justifyContent: "space-between",
+                      gap: "14px",
+                    }}
+                  >
+                    <div>
+                      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "8px", marginBottom: "6px" }}>
+                        <h3 style={{ margin: 0, fontSize: "15px" }}>{team.name}</h3>
+                        <span
+                          style={{
+                            padding: "3px 8px",
+                            borderRadius: "10px",
+                            fontSize: "9px",
+                            fontWeight: "700",
+                            background: team.is_member ? "rgba(34,197,94,0.12)" : "#181820",
+                            color: team.is_member ? "#86efac" : "#a1a1aa",
+                            border: "1px solid #282a34",
+                          }}
+                        >
+                          {team.is_member ? `JOINED · ${team.member_role?.toUpperCase() || "MEMBER"}` : "OPEN IN CLASS"}
+                        </span>
+                      </div>
+                      <p style={{ margin: 0, fontSize: "11px", color: "#71717a" }}>
+                        {team.class_name}
+                      </p>
+                    </div>
+
+                    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", borderTop: "1px solid #1f2028", paddingTop: "12px" }}>
+                      <span style={{ fontSize: "11px", color: "#a1a1aa" }}>
+                        {team.member_count || 0} Members · {team.project_count || 0} Projects
+                      </span>
+                      {!team.is_member && (
+                        <button
+                          type="button"
+                          className="primary-button"
+                          style={{ fontSize: "10px", padding: "6px 12px" }}
+                          onClick={() => handleJoinTeam(team.id)}
+                        >
+                          Join Team
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                ))}
               </div>
             </section>
           )}
