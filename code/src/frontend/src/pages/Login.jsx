@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import { api } from "../api/client";
-import { Sparkles, ArrowRight, ArrowLeft, X } from "lucide-react";
+import { Sparkles, ArrowRight, ArrowLeft, X, Check } from "lucide-react";
 import "./Auth.css";
 
 function Login() {
@@ -10,6 +10,7 @@ function Login() {
   const { login } = useAuth();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [rememberMe, setRememberMe] = useState(false);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
@@ -154,11 +155,24 @@ function Login() {
             />
 
             <div className="form-options">
-
-              <label className="checkbox-label">
-                <input type="checkbox" id="remember-me-checkbox" />
-                <span>Remember me</span>
-              </label>
+              <div
+                className="checkbox-custom-group"
+                onClick={() => setRememberMe(!rememberMe)}
+                role="checkbox"
+                aria-checked={rememberMe}
+                tabIndex={0}
+                onKeyDown={(e) => {
+                  if (e.key === " " || e.key === "Enter") {
+                    e.preventDefault();
+                    setRememberMe(!rememberMe);
+                  }
+                }}
+              >
+                <div className={`checkbox-custom-box ${rememberMe ? "checked" : ""}`}>
+                  {rememberMe && <Check size={11} strokeWidth={3.5} color="#ffffff" />}
+                </div>
+                <span className="checkbox-custom-text">Remember me</span>
+              </div>
 
               <button
                 type="button"
@@ -172,7 +186,6 @@ function Login() {
               >
                 Forgot password?
               </button>
-
             </div>
 
             <button

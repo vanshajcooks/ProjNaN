@@ -1204,7 +1204,8 @@
   margin-bottom: 6px;
 }
 
-.auth-box label {
+.auth-box form > label,
+.auth-box > label {
   display: block;
   font-family: var(--font-mono);
   font-size: 11px;
@@ -1216,7 +1217,7 @@
   margin-top: 14px;
 }
 
-.auth-box input,
+.auth-box input:not([type="checkbox"]):not([type="radio"]),
 .auth-box select,
 .auth-box textarea {
   width: 100%;
@@ -1231,7 +1232,7 @@
   transition: all 0.2s ease;
 }
 
-.auth-box input:focus,
+.auth-box input:not([type="checkbox"]):not([type="radio"]):focus,
 .auth-box select:focus,
 .auth-box textarea:focus {
   border-color: var(--text-primary);

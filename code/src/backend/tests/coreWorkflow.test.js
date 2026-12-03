@@ -920,7 +920,7 @@ describe('Core Workflow Integration: Classes, Teams, Projects & Tasks', () => {
       .send({ repoUrl: 'https://github.com/projnan/webhook-demo', accessToken: 'ghp_demo_123' });
     assert.strictEqual(connRes.status, 200);
 
-    const uniqueSha = `abcdef1${Date.now().toString().slice(-4)}`;
+    const uniqueSha = crypto.randomBytes(4).toString('hex').substring(0, 7);
     const webhookRes = await request(app)
       .post('/api/github/webhook')
       .set('x-github-event', 'push')
