@@ -465,4 +465,9 @@ TSWLatexianTemp*
 # option is specified. Footnotes are the stored in a file with suffix Notes.bib.
 # Uncomment the next line to have this generated file ignored.
 #*Notes.bib
- 
+
+## Node.js & Backend Runtime Artifacts
+node_modules/
+code/src/backend/data/*.sqlite*
+code/src/backend/.env
+test.txt
