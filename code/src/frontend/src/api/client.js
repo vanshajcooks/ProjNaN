@@ -329,5 +329,10 @@ export const api = {
       request(`/notifications/${id}`, {
         method: 'DELETE',
       }),
+    runChecks: (data = {}) =>
+      request('/notifications/run-checks', {
+        method: 'POST',
+        body: JSON.stringify(data),
+      }),
   },
 };

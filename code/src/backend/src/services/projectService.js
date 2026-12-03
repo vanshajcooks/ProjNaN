@@ -1,6 +1,7 @@
 import { execute, queryAll, queryOne, transaction } from '../config/database.js';
 import { awardUserXp } from '../utils/xpUtils.js';
 import { assertProjectAccess, assertTeamLeadershipOrTeacher } from '../utils/accessControl.js';
+import { notificationService } from './notificationService.js';
 
 export const projectService = {
   createProject({ name, description, teamId, classId, goals = [], tags = [], userId, userRole }) {
@@ -382,6 +383,13 @@ export const projectService = {
              VALUES (?, ?, 'milestone_bonus', ?, ?, ?);`,
             [m.user_id, existing.project_id, existing.xp_reward, existing.xp_reward, `Completed Milestone: ${updatedTitle}`]
           );
+          notificationService.createNotification({
+            userId: m.user_id,
+            title: 'Milestone Completed',
+            message: `Milestone "${updatedTitle}" was completed (+${existing.xp_reward} XP).`,
+            type: 'milestone',
+            metadata: { projectId: existing.project_id, milestoneId },
+          });
         }
       }
     }

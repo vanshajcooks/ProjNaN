@@ -802,4 +802,99 @@ describe('Core Workflow Integration: Classes, Teams, Projects & Tasks', () => {
       .set('Authorization', `Bearer ${teacherToken}`);
     assert.strictEqual(delClassRes.status, 200);
   });
+
+  // 13. Phase 4: Automated Overdue, Milestone & Scheduled Notification Checks
+  test('Phase 4 Notifications: milestone completion, overdue task, due-soon milestone, and deduplication', async () => {
+    // 1. Create a fresh class, team, project, overdue task, and due-soon milestone
+    const clsRes = await request(app)
+      .post('/api/classes')
+      .set('Authorization', `Bearer ${teacherToken}`)
+      .send({ name: 'Notif Test Class', description: 'Testing automated alerts' });
+    assert.strictEqual(clsRes.status, 201);
+    const nClassId = clsRes.body.data.id;
+    const nClassCode = clsRes.body.data.code;
+
+    await request(app)
+      .post('/api/classes/join')
+      .set('Authorization', `Bearer ${studentToken}`)
+      .send({ code: nClassCode });
+
+    const tmRes = await request(app)
+      .post('/api/teams')
+      .set('Authorization', `Bearer ${studentToken}`)
+      .send({ name: 'Notif Team', classId: nClassId });
+    assert.strictEqual(tmRes.status, 201);
+    const nTeamId = tmRes.body.data.id;
+
+    const pjRes = await request(app)
+      .post('/api/projects')
+      .set('Authorization', `Bearer ${studentToken}`)
+      .send({ name: 'Notif Project', teamId: nTeamId, classId: nClassId });
+    assert.strictEqual(pjRes.status, 201);
+    const nProjId = pjRes.body.data.id;
+
+    // Overdue task (deadline in the past)
+    const pastDate = new Date(Date.now() - 48 * 3600 * 1000).toISOString();
+    const overdueTaskRes = await request(app)
+      .post('/api/tasks')
+      .set('Authorization', `Bearer ${studentToken}`)
+      .send({ projectId: nProjId, title: 'Overdue Task Item', deadline: pastDate });
+    assert.strictEqual(overdueTaskRes.status, 201);
+
+    // Due-soon milestone (due in 12 hours)
+    const soonDate = new Date(Date.now() + 12 * 3600 * 1000).toISOString();
+    const msSoonRes = await request(app)
+      .post(`/api/projects/${nProjId}/milestones`)
+      .set('Authorization', `Bearer ${studentToken}`)
+      .send({ title: 'Due Soon Milestone', dueDate: soonDate, xpReward: 100 });
+    assert.strictEqual(msSoonRes.status, 201);
+
+    // Milestone completion triggers immediate milestone notification
+    const msCompRes = await request(app)
+      .post(`/api/projects/${nProjId}/milestones`)
+      .set('Authorization', `Bearer ${studentToken}`)
+      .send({ title: 'Completed Milestone', xpReward: 75 });
+    assert.strictEqual(msCompRes.status, 201);
+    const compMsId = msCompRes.body.data.id;
+
+    const updMsRes = await request(app)
+      .put(`/api/projects/${nProjId}/milestones/${compMsId}`)
+      .set('Authorization', `Bearer ${studentToken}`)
+      .send({ status: 'completed' });
+    assert.strictEqual(updMsRes.status, 200);
+
+    // 2. Student is forbidden from running scheduled checks
+    const forbiddenRes = await request(app)
+      .post('/api/notifications/run-checks')
+      .set('Authorization', `Bearer ${studentToken}`);
+    assert.strictEqual(forbiddenRes.status, 403);
+
+    // 3. Teacher triggers scheduled checks
+    const checkRes = await request(app)
+      .post('/api/notifications/run-checks')
+      .set('Authorization', `Bearer ${teacherToken}`)
+      .send({});
+    assert.strictEqual(checkRes.status, 200);
+    assert.ok(checkRes.body.data.overdueAlerts >= 1);
+    assert.ok(checkRes.body.data.milestoneAlerts >= 1);
+
+    // 4. Re-running immediately should deduplicate those alerts
+    const repeatRes = await request(app)
+      .post('/api/notifications/run-checks')
+      .set('Authorization', `Bearer ${teacherToken}`)
+      .send({});
+    assert.strictEqual(repeatRes.status, 200);
+    assert.strictEqual(repeatRes.body.data.overdueAlerts, 0);
+    assert.strictEqual(repeatRes.body.data.milestoneAlerts, 0);
+
+    // 5. Verify student notifications contain both overdue and milestone types
+    const notifsRes = await request(app)
+      .get('/api/notifications')
+      .set('Authorization', `Bearer ${studentToken}`);
+    assert.strictEqual(notifsRes.status, 200);
+    const items = notifsRes.body.data.items;
+    assert.ok(items.some((n) => n.type === 'overdue' && n.message.includes('Overdue Task Item')));
+    assert.ok(items.some((n) => n.type === 'milestone' && n.title === 'Milestone Completed'));
+    assert.ok(items.some((n) => n.type === 'milestone' && n.title === 'Milestone Due Soon'));
+  });
 });

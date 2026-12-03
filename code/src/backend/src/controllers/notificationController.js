@@ -55,4 +55,18 @@ export const notificationController = {
       next(error);
     }
   },
+
+  runChecks(req, res, next) {
+    try {
+      const { inactivityDays } = req.body || {};
+      const summary = notificationService.runScheduledChecks({ inactivityDays });
+      res.status(200).json({
+        success: true,
+        message: 'Notification checks completed.',
+        data: summary,
+      });
+    } catch (error) {
+      next(error);
+    }
+  },
 };
