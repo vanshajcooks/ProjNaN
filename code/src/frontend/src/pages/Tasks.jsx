@@ -10,8 +10,8 @@ function Tasks() {
   const isTeacher = user?.role === "teacher";
   const [tasks, setTasks] = useState([]);
   const [projects, setProjects] = useState([]);
-  const [activeTab, setActiveTab] = useState("all");
-  const [scope, setScope] = useState("my"); // "my" | "all"
+  const [activeTab, setActiveTab] = useState(isTeacher ? "Verification Pending" : "all");
+  const [scope, setScope] = useState(isTeacher ? "all" : "my"); // "my" | "all"
   const [loading, setLoading] = useState(true);
 
   // Evidence Modal
@@ -166,10 +166,12 @@ function Tasks() {
         <div className="dashboard-content">
           <section className="welcome-section" style={{ marginBottom: "24px" }}>
             <div>
-              <div className="welcome-label">TASK MANAGEMENT</div>
-              <h1>Your Tasks</h1>
+              <div className="welcome-label">{isTeacher ? "FACULTY REVIEW QUEUE" : "TASK MANAGEMENT"}</div>
+              <h1>{isTeacher ? "Task Verifications" : "Your Tasks"}</h1>
               <p className="welcome-description">
-                Track your active assignments, daily goals, and submit completion evidence for verification.
+                {isTeacher
+                  ? "Inspect student evidence submissions, review heuristic confidence scores, and approve or reject tasks."
+                  : "Track your active assignments, daily goals, and submit completion evidence for verification."}
               </p>
             </div>
           </section>

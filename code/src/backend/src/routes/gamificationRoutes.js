@@ -11,8 +11,8 @@ router.get('/arena', gamificationController.getArena);
 router.post('/arena', authorizeRoles('teacher'), gamificationController.createChallenge);
 router.put('/arena/:id', authorizeRoles('teacher'), gamificationController.updateChallenge);
 router.delete('/arena/:id', authorizeRoles('teacher'), gamificationController.deleteChallenge);
-router.post('/arena/:id/accept', gamificationController.acceptChallenge);
-router.post('/arena/:id/complete', gamificationController.completeChallenge);
+router.post('/arena/:id/accept', authorizeRoles('student'), gamificationController.acceptChallenge);
+router.post('/arena/:id/complete', authorizeRoles('student'), gamificationController.completeChallenge);
 router.get('/leaderboard', gamificationController.getLeaderboard);
 router.get('/achievements', gamificationController.getAchievements);
 

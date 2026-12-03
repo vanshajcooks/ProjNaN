@@ -180,20 +180,22 @@ function Arena() {
         </header>
 
         <div className="dashboard-content">
-          <section className="welcome-section">
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: "16px", flexWrap: "wrap" }}>
+          <section className="welcome-section" style={{ width: "100%" }}>
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: "16px", flexWrap: "wrap", width: "100%" }}>
               <div>
-                <div className="welcome-label">COMPETITIVE CODE SPRINT</div>
+                <div className="welcome-label">{isTeacher ? "FACULTY CHALLENGE MANAGEMENT" : "COMPETITIVE CODE SPRINT"}</div>
                 <h1>Weekly Arena</h1>
                 <p className="welcome-description">
-                  Tackle weekly software engineering challenges, submit PR/commit evidence to earn bonus XP, and climb the developer leaderboard.
+                  {isTeacher
+                    ? "Author weekly engineering challenges, manage XP rewards, and monitor student leaderboard standings."
+                    : "Tackle weekly software engineering challenges, submit PR/commit evidence to earn bonus XP, and climb the developer leaderboard."}
                 </p>
               </div>
               {isTeacher && (
                 <button
                   onClick={() => setShowCreateModal(true)}
                   className="primary-button"
-                  style={{ display: "inline-flex", alignItems: "center", gap: "6px", padding: "10px 16px", fontSize: "12.5px" }}
+                  style={{ display: "inline-flex", alignItems: "center", gap: "6px", padding: "10px 16px", fontSize: "12.5px", flexShrink: 0 }}
                 >
                   <Plus size={15} />
                   <span>New Challenge</span>
@@ -285,28 +287,30 @@ function Arena() {
               <Trophy size={14} color={activeTab === "leaderboard" ? "#ffffff" : "var(--pillar-amber)"} />
               <span>Live Leaderboard</span>
             </button>
-            <button
-              onClick={() => setActiveTab("achievements")}
-              style={{
-                padding: "8px 18px",
-                borderRadius: "8px",
-                border: "1.5px solid",
-                borderColor: activeTab === "achievements" ? "var(--text-primary)" : "var(--border-medium)",
-                background: activeTab === "achievements" ? "var(--text-primary)" : "var(--bg-surface)",
-                color: activeTab === "achievements" ? "var(--text-inverse)" : "var(--text-secondary)",
-                fontFamily: "var(--font-sans)",
-                fontSize: "12.5px",
-                fontWeight: "600",
-                cursor: "pointer",
-                display: "inline-flex",
-                alignItems: "center",
-                gap: "6px",
-                transition: "all 0.15s ease",
-              }}
-            >
-              <Award size={14} color={activeTab === "achievements" ? "#ffffff" : "var(--pillar-cobalt)"} />
-              <span>Badges & Achievements ({achievements.length})</span>
-            </button>
+            {!isTeacher && (
+              <button
+                onClick={() => setActiveTab("achievements")}
+                style={{
+                  padding: "8px 18px",
+                  borderRadius: "8px",
+                  border: "1.5px solid",
+                  borderColor: activeTab === "achievements" ? "var(--text-primary)" : "var(--border-medium)",
+                  background: activeTab === "achievements" ? "var(--text-primary)" : "var(--bg-surface)",
+                  color: activeTab === "achievements" ? "var(--text-inverse)" : "var(--text-secondary)",
+                  fontFamily: "var(--font-sans)",
+                  fontSize: "12.5px",
+                  fontWeight: "600",
+                  cursor: "pointer",
+                  display: "inline-flex",
+                  alignItems: "center",
+                  gap: "6px",
+                  transition: "all 0.15s ease",
+                }}
+              >
+                <Award size={14} color={activeTab === "achievements" ? "#ffffff" : "var(--pillar-cobalt)"} />
+                <span>Badges & Achievements ({achievements.length})</span>
+              </button>
+            )}
           </div>
 
           {activeTab === "challenges" && (
@@ -385,7 +389,25 @@ function Arena() {
                       </div>
 
                       <div>
-                        {c.user_status === "completed" ? (
+                        {isTeacher ? (
+                          <div
+                            style={{
+                              width: "100%",
+                              boxSizing: "border-box",
+                              padding: "9px 12px",
+                              borderRadius: "6px",
+                              background: "var(--bg-surface-subtle)",
+                              border: "1px solid var(--border-subtle)",
+                              color: "var(--text-secondary)",
+                              textAlign: "center",
+                              fontFamily: "var(--font-mono)",
+                              fontSize: "11px",
+                              fontWeight: "600",
+                            }}
+                          >
+                            Active for Students · +{c.xp_reward} XP
+                          </div>
+                        ) : c.user_status === "completed" ? (
                           <div
                             style={{
                               width: "100%",
@@ -438,50 +460,52 @@ function Arena() {
                 )}
               </div>
 
-              {/* CONTRIBUTIONS OVERVIEW */}
-              <div
-                style={{
-                  padding: "28px",
-                  borderRadius: "16px",
-                  background: "var(--bg-surface)",
-                  border: "1.5px solid var(--border-medium)",
-                  boxShadow: "var(--shadow-card)",
-                }}
-              >
-                <h3 style={{ margin: "0 0 16px", fontSize: "18px", fontFamily: "var(--font-display)", fontWeight: "800", textTransform: "uppercase" }}>Your Recent Contribution History</h3>
-                <div style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
-                  {dashboardData?.recentActivities?.length > 0 ? (
-                    dashboardData.recentActivities.map((act) => (
-                      <div
-                        key={act.id}
-                        style={{
-                          display: "flex",
-                          justifyContent: "space-between",
-                          alignItems: "center",
-                          padding: "12px 0",
-                          borderBottom: "1px solid var(--border-subtle)",
-                        }}
-                      >
-                        <div>
-                          <strong style={{ fontSize: "13px", display: "block", color: "var(--text-primary)" }}>
-                            {act.description}
-                          </strong>
-                          <span style={{ fontSize: "10px", color: "var(--text-muted)", fontFamily: "var(--font-mono)" }}>
-                            {act.project_name || "General"} · {new Date(act.recorded_at).toLocaleDateString()}
+              {/* CONTRIBUTIONS OVERVIEW (Students only) */}
+              {!isTeacher && (
+                <div
+                  style={{
+                    padding: "28px",
+                    borderRadius: "16px",
+                    background: "var(--bg-surface)",
+                    border: "1.5px solid var(--border-medium)",
+                    boxShadow: "var(--shadow-card)",
+                  }}
+                >
+                  <h3 style={{ margin: "0 0 16px", fontSize: "18px", fontFamily: "var(--font-display)", fontWeight: "800", textTransform: "uppercase" }}>Your Recent Contribution History</h3>
+                  <div style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
+                    {dashboardData?.recentActivities?.length > 0 ? (
+                      dashboardData.recentActivities.map((act) => (
+                        <div
+                          key={act.id}
+                          style={{
+                            display: "flex",
+                            justifyContent: "space-between",
+                            alignItems: "center",
+                            padding: "12px 0",
+                            borderBottom: "1px solid var(--border-subtle)",
+                          }}
+                        >
+                          <div>
+                            <strong style={{ fontSize: "13px", display: "block", color: "var(--text-primary)" }}>
+                              {act.description}
+                            </strong>
+                            <span style={{ fontSize: "10px", color: "var(--text-muted)", fontFamily: "var(--font-mono)" }}>
+                              {act.project_name || "General"} · {new Date(act.recorded_at).toLocaleDateString()}
+                            </span>
+                          </div>
+                          <span style={{ color: "var(--pillar-pink)", fontFamily: "var(--font-mono)", fontSize: "12px", fontWeight: "700" }}>
+                            +{act.xp} XP
                           </span>
                         </div>
-                        <span style={{ color: "var(--pillar-pink)", fontFamily: "var(--font-mono)", fontSize: "12px", fontWeight: "700" }}>
-                          +{act.xp} XP
-                        </span>
+                      ))
+                    ) : (
+                      <div style={{ color: "var(--text-muted)", fontSize: "12px", padding: "10px 0" }}>
+                        No recent activities recorded yet. Complete challenges or tasks to build your activity feed!
                       </div>
-                    ))
-                  ) : (
-                    <div style={{ color: "var(--text-muted)", fontSize: "12px", padding: "10px 0" }}>
-                      No recent activities recorded yet. Complete challenges or tasks to build your activity feed!
-                    </div>
-                  )}
+                    )}
+                  </div>
                 </div>
-              </div>
+              )}
             </>
           )}
 

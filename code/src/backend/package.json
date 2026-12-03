@@ -9,7 +9,7 @@
     "dev": "node --watch src/server.js",
     "db:migrate": "node src/db/migrate.js",
     "db:seed": "node src/db/seed.js",
-    "test": "NODE_ENV=test node --test --test-concurrency=1"
+    "test": "rm -f ./data/projnan.test.sqlite* && NODE_ENV=test DATABASE_PATH=./data/projnan.test.sqlite node src/db/seed.js && NODE_ENV=test DATABASE_PATH=./data/projnan.test.sqlite node --test --test-concurrency=1 && rm -f ./data/projnan.test.sqlite*"
   },
   "dependencies": {
     "bcryptjs": "^2.4.3",
