@@ -9,7 +9,6 @@ import {
   MessageSquare,
   Zap,
   LogOut,
-  Check,
   X,
   ArrowRight,
 } from "lucide-react";
@@ -41,9 +40,14 @@ function Sidebar({ projects = [] }) {
 
   useEffect(() => {
     if (user) {
-      loadNotifications();
+      const initTimer = setTimeout(() => {
+        loadNotifications();
+      }, 0);
       const interval = setInterval(loadNotifications, 15000); // Polling every 15s
-      return () => clearInterval(interval);
+      return () => {
+        clearTimeout(initTimer);
+        clearInterval(interval);
+      };
     }
   }, [user]);
 

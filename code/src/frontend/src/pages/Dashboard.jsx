@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import {
   Settings,
   Plus,
@@ -25,10 +25,10 @@ import "./Dashboard.css";
 
 function Dashboard() {
   const navigate = useNavigate();
-  const { user, logout } = useAuth();
+  const { user } = useAuth();
 
   const [dashboardData, setDashboardData] = useState(null);
-  const [loading, setLoading] = useState(true);
+  const [, setLoading] = useState(true);
   const [showCreateModal, setShowCreateModal] = useState(false);
   const [showJoinModal, setShowJoinModal] = useState(false);
   const [classes, setClasses] = useState([]);
@@ -125,7 +125,11 @@ function Dashboard() {
   };
 
   useEffect(() => {
-    loadDashboard();
+    const t = setTimeout(() => {
+      loadDashboard();
+    }, 0);
+    return () => clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const handleCopyCode = (code) => {
@@ -184,7 +188,7 @@ function Dashboard() {
       if (res.success) {
         setClassRosterData(res.data);
       }
-    } catch (err) {
+    } catch {
       alert("Failed to load class roster details.");
     } finally {
       setRosterLoading(false);
@@ -305,12 +309,6 @@ function Dashboard() {
 
   const projects = dashboardData?.projects || [];
   const activities = dashboardData?.recentActivities || [];
-
-  const todayStr = new Date().toLocaleDateString("en-US", {
-    weekday: "long",
-    month: "long",
-    day: "numeric",
-  }).toUpperCase();
 
   return (
     <div className="dashboard-page">

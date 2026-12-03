@@ -1,6 +1,6 @@
 import { Check, X, ArrowRight, Sparkles } from "lucide-react";
 
-function Taskcard({ task, onStatusChange, onSubmitEvidence, onConfirmVerification, isTeacher = false }) {
+function Taskcard({ task, onStatusChange, onSubmitEvidence, onConfirmVerification }) {
   const getPriorityColor = (priority) => {
     switch (priority) {
       case "urgent":

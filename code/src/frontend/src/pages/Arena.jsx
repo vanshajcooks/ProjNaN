@@ -81,7 +81,11 @@ function Arena() {
   };
 
   useEffect(() => {
-    loadArenaData();
+    const t = setTimeout(() => {
+      loadArenaData();
+    }, 0);
+    return () => clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const handleClassFilterChange = async (e) => {

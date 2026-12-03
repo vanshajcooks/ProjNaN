@@ -56,7 +56,11 @@ function Tasks() {
   };
 
   useEffect(() => {
-    loadData();
+    const t = setTimeout(() => {
+      loadData();
+    }, 0);
+    return () => clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [scope]);
 
   const handleStatusChange = async (taskId, newStatus) => {

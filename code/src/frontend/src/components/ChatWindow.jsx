@@ -9,7 +9,7 @@ import {
   Lock,
   ShieldCheck,
   ArrowLeft,
-  Users,
+  Plus,
 } from "lucide-react";
 import MessageBubble from "./MessageBubble";
 import ChatInput from "./ChatInput";
@@ -19,12 +19,18 @@ import { api } from "../api/client";
 function ChatWindow() {
   const navigate = useNavigate();
   const { user } = useAuth();
-  const [projects, setProjects] = useState([]);
+  const [, setProjects] = useState([]);
   const [selectedProject, setSelectedProject] = useState(null);
   const [channels, setChannels] = useState([]);
   const [activeChannel, setActiveChannel] = useState(null);
   const [messages, setMessages] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const [, setLoading] = useState(true);
+
+  const [isRealtimeLive, setIsRealtimeLive] = useState(false);
+  const [showChannelModal, setShowChannelModal] = useState(false);
+  const [newChannelName, setNewChannelName] = useState("");
+  const [newChannelIcon, setNewChannelIcon] = useState("💬");
+  const [creatingChannel, setCreatingChannel] = useState(false);
 
   // Default fallback channels if project has no channels yet
   const defaultChannels = [
@@ -78,56 +84,142 @@ function ChatWindow() {
         setChannels(defaultChannels);
         setActiveChannel(defaultChannels[0]);
       });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selectedProject]);
 
   // Load messages when activeChannel changes
   useEffect(() => {
     if (!activeChannel || typeof activeChannel.id === "string") {
       // Static mock messages fallback if no DB channel
-      setMessages([
-        {
-          id: 1,
-          sender: "Aryan",
-          initials: "AR",
-          message: "Welcome to the project group! Let's build together.",
-          time: "4:02 PM",
-          own: user?.name?.startsWith("Aryan"),
-        },
-        {
-          id: 2,
-          sender: "Rahul",
-          initials: "RK",
-          message: "I have started working on the backend API. I will push the authentication routes soon.",
-          time: "4:05 PM",
-          own: false,
-        },
-        {
-          id: 3,
-          sender: "Priya",
-          initials: "PS",
-          message: "Great! I will start working on the interview UI and candidate dashboard.",
-          time: "4:07 PM",
-          own: false,
-        },
-      ]);
-      setLoading(false);
+      Promise.resolve().then(() => {
+        setMessages([
+          {
+            id: 1,
+            sender: "Aryan",
+            initials: "AR",
+            message: "Welcome to the project group! Let's build together.",
+            time: "4:02 PM",
+            own: user?.name?.startsWith("Aryan"),
+          },
+          {
+            id: 2,
+            sender: "Rahul",
+            initials: "RK",
+            message: "I have started working on the backend API. I will push the authentication routes soon.",
+            time: "4:05 PM",
+            own: false,
+          },
+          {
+            id: 3,
+            sender: "Priya",
+            initials: "PS",
+            message: "Great! I will start working on the interview UI and candidate dashboard.",
+            time: "4:07 PM",
+            own: false,
+          },
+        ]);
+        setLoading(false);
+      });
       return;
     }
 
-    setLoading(true);
-    api.chat.getMessages(activeChannel.id)
-      .then((res) => {
-        if (res.success) {
-          setMessages(
-            res.data.map((m) => ({
-              ...m,
-              own: m.senderId === user?.id,
-            }))
+    const t = setTimeout(() => {
+      setLoading(true);
+      api.chat.getMessages(activeChannel.id)
+        .then((res) => {
+          if (res.success) {
+            setMessages(
+              res.data.map((m) => ({
+                ...m,
+                own: m.senderId === user?.id,
+              }))
+            );
+          }
+        })
+        .catch((err) => console.error("Failed to load messages:", err))
+        .finally(() => setLoading(false));
+    }, 0);
+    return () => clearTimeout(t);
+  }, [activeChannel, user]);
+
+  // Real-time Server-Sent Events (SSE) subscription for active channel
+  useEffect(() => {
+    if (!activeChannel || typeof activeChannel.id !== "number") {
+      Promise.resolve().then(() => setIsRealtimeLive(false));
+      return;
+    }
+
+    const token = localStorage.getItem("projnan_token") || localStorage.getItem("token");
+    const baseUrl = import.meta.env.VITE_API_URL || "http://localhost:5000/api";
+    const sseUrl = `${baseUrl}/chat/channels/${activeChannel.id}/stream?token=${encodeURIComponent(token || "")}`;
+
+    const eventSource = new EventSource(sseUrl);
+
+    eventSource.onopen = () => {
+      setIsRealtimeLive(true);
+    };
+
+    eventSource.onerror = () => {
+      setIsRealtimeLive(false);
+    };
+
+    eventSource.addEventListener("connected", () => {
+      setIsRealtimeLive(true);
+    });
+
+    eventSource.addEventListener("chat_message", (e) => {
+      try {
+        const payload = JSON.parse(e.data);
+        const msg = payload.data;
+        if (!msg) return;
+
+        setMessages((prev) => {
+          if (prev.some((m) => m.id === msg.id)) {
+            return prev;
+          }
+          const optIdx = prev.findIndex(
+            (m) => m.optimistic && m.message === msg.message && m.senderId === msg.senderId
           );
+          if (optIdx !== -1) {
+            const updated = [...prev];
+            updated[optIdx] = { ...msg, own: msg.senderId === user?.id };
+            return updated;
+          }
+          return [
+            ...prev,
+            {
+              id: msg.id,
+              channelId: msg.channelId,
+              sender: msg.sender,
+              initials: msg.initials,
+              message: msg.message,
+              senderId: msg.senderId,
+              time: msg.time,
+              own: msg.senderId === user?.id,
+            },
+          ];
+        });
+      } catch (err) {
+        console.error("Failed to parse live chat event:", err);
+      }
+    });
+
+    eventSource.addEventListener("message_deleted", (e) => {
+      try {
+        const payload = JSON.parse(e.data);
+        const { messageId } = payload.data || {};
+        if (messageId) {
+          setMessages((prev) => prev.filter((m) => m.id !== messageId));
         }
-      })
-      .catch((err) => console.error("Failed to load messages:", err))
-      .finally(() => setLoading(false));
+      } catch (err) {
+        console.error("Failed to parse message deletion event:", err);
+      }
+    });
+
+    return () => {
+      eventSource.close();
+      setIsRealtimeLive(false);
+    };
   }, [activeChannel, user]);
 
   const handleSendMessage = async (text) => {
@@ -135,12 +227,14 @@ function ChatWindow() {
 
     // Optimistic message update
     const tempMsg = {
-      id: Date.now(),
+      id: `temp-${Date.now()}`,
       sender: user?.name || "You",
       initials: user?.avatar || "U",
       message: text.trim(),
+      senderId: user?.id,
       time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
       own: true,
+      optimistic: true,
     };
 
     setMessages((prev) => [...prev, tempMsg]);
@@ -151,6 +245,30 @@ function ChatWindow() {
       } catch (err) {
         console.error("Failed to persist message:", err);
       }
+    }
+  };
+
+  const handleCreateChannel = async (e) => {
+    e.preventDefault();
+    if (!newChannelName.trim() || !selectedProject) return;
+
+    setCreatingChannel(true);
+    try {
+      const res = await api.chat.createChannel(selectedProject.id, {
+        name: newChannelName.trim(),
+        icon: newChannelIcon,
+      });
+
+      if (res.success && res.data) {
+        setChannels((prev) => [...prev, res.data]);
+        setActiveChannel(res.data);
+        setNewChannelName("");
+        setShowChannelModal(false);
+      }
+    } catch (err) {
+      alert(err.message || "Failed to create channel");
+    } finally {
+      setCreatingChannel(false);
     }
   };
 
@@ -218,8 +336,30 @@ function ChatWindow() {
         </div>
 
         <div className="channel-section">
-          <div className="section-title">
+          <div className="section-title" style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
             <span>CHANNELS</span>
+            {selectedProject && (
+              <button
+                type="button"
+                onClick={() => setShowChannelModal(true)}
+                style={{
+                  background: "rgba(167, 139, 250, 0.15)",
+                  border: "1px solid rgba(167, 139, 250, 0.3)",
+                  color: "#c4b5fd",
+                  borderRadius: "4px",
+                  cursor: "pointer",
+                  display: "inline-flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  width: "20px",
+                  height: "20px",
+                  padding: 0,
+                }}
+                title="Create New Channel"
+              >
+                <Plus size={12} />
+              </button>
+            )}
           </div>
 
           {channels.map((channel) => (
@@ -292,9 +432,15 @@ function ChatWindow() {
           </div>
 
           <div className="chat-header-right">
-            <div className="online-users">
-              <span className="status-dot" />
-              3 online
+            <div className="online-users" style={{ display: "inline-flex", alignItems: "center", gap: "6px" }}>
+              <span
+                className="status-dot"
+                style={{
+                  backgroundColor: isRealtimeLive ? "#22c55e" : "#eab308",
+                  boxShadow: isRealtimeLive ? "0 0 8px rgba(34, 197, 94, 0.7)" : "none",
+                }}
+              />
+              <span>{isRealtimeLive ? "Live Sync (Connected)" : "Connecting..."}</span>
             </div>
             <div className="encrypted-badge" style={{ display: "inline-flex", alignItems: "center", gap: "5px" }}>
               <Lock size={12} />
@@ -334,6 +480,130 @@ function ChatWindow() {
           ProjNaN secure project communication
         </div>
       </main>
+
+      {/* Channel Creation Modal */}
+      {showChannelModal && (
+        <div
+          style={{
+            position: "fixed",
+            top: 0,
+            left: 0,
+            right: 0,
+            bottom: 0,
+            background: "rgba(10, 10, 15, 0.75)",
+            backdropFilter: "blur(4px)",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            zIndex: 1000,
+          }}
+        >
+          <div
+            style={{
+              background: "#161622",
+              border: "1px solid rgba(167, 139, 250, 0.25)",
+              borderRadius: "12px",
+              padding: "24px",
+              width: "100%",
+              maxWidth: "400px",
+              boxShadow: "0 20px 40px rgba(0,0,0,0.5)",
+            }}
+          >
+            <h3 style={{ margin: "0 0 16px 0", color: "#f8fafc", fontSize: "16px", fontWeight: "600" }}>
+              Create New Channel
+            </h3>
+            <form onSubmit={handleCreateChannel}>
+              <div style={{ marginBottom: "16px" }}>
+                <label style={{ display: "block", fontSize: "12px", color: "#94a3b8", marginBottom: "6px" }}>
+                  Channel Name
+                </label>
+                <input
+                  type="text"
+                  placeholder="e.g. Frontend Architecture"
+                  value={newChannelName}
+                  onChange={(e) => setNewChannelName(e.target.value)}
+                  required
+                  autoFocus
+                  style={{
+                    width: "100%",
+                    padding: "10px 12px",
+                    background: "#0d0d15",
+                    border: "1px solid #2d2d42",
+                    borderRadius: "6px",
+                    color: "#f8fafc",
+                    fontSize: "14px",
+                    outline: "none",
+                  }}
+                />
+              </div>
+
+              <div style={{ marginBottom: "20px" }}>
+                <label style={{ display: "block", fontSize: "12px", color: "#94a3b8", marginBottom: "6px" }}>
+                  Channel Icon
+                </label>
+                <div style={{ display: "flex", gap: "8px" }}>
+                  {["💬", "💻", "🤖", "🎨", "✓", "📢", "⚡"].map((ic) => (
+                    <button
+                      type="button"
+                      key={ic}
+                      onClick={() => setNewChannelIcon(ic)}
+                      style={{
+                        width: "36px",
+                        height: "36px",
+                        borderRadius: "6px",
+                        border: newChannelIcon === ic ? "2px solid #a78bfa" : "1px solid #2d2d42",
+                        background: newChannelIcon === ic ? "rgba(167, 139, 250, 0.2)" : "#0d0d15",
+                        cursor: "pointer",
+                        fontSize: "16px",
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "center",
+                      }}
+                    >
+                      {ic}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div style={{ display: "flex", justifyContent: "flex-end", gap: "10px" }}>
+                <button
+                  type="button"
+                  onClick={() => setShowChannelModal(false)}
+                  style={{
+                    padding: "8px 14px",
+                    background: "transparent",
+                    border: "1px solid #2d2d42",
+                    borderRadius: "6px",
+                    color: "#94a3b8",
+                    fontSize: "13px",
+                    cursor: "pointer",
+                  }}
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={creatingChannel || !newChannelName.trim()}
+                  style={{
+                    padding: "8px 16px",
+                    background: "#6366f1",
+                    border: "none",
+                    borderRadius: "6px",
+                    color: "#ffffff",
+                    fontSize: "13px",
+                    fontWeight: "600",
+                    cursor: creatingChannel ? "not-allowed" : "pointer",
+                    opacity: creatingChannel || !newChannelName.trim() ? 0.6 : 1,
+                  }}
+                >
+                  {creatingChannel ? "Creating..." : "Create Channel"}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

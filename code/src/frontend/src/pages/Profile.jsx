@@ -8,17 +8,14 @@ function Profile() {
   const { user } = useAuth();
   const [userProjects, setUserProjects] = useState([]);
   const [classes, setClasses] = useState([]);
-  const [contributions, setContributions] = useState([]);
 
   useEffect(() => {
     Promise.all([
       api.projects.getMy(),
       api.classes.getAll(),
-      api.progress.getContributions().catch(() => ({ data: [] })),
-    ]).then(([projsRes, classRes, contRes]) => {
+    ]).then(([projsRes, classRes]) => {
       if (projsRes.success) setUserProjects(projsRes.data);
       if (classRes.success) setClasses(classRes.data);
-      if (contRes.success) setContributions(contRes.data);
     });
   }, []);
 

@@ -2,16 +2,18 @@ import { useState, useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import Sidebar from "../components/sidebar";
 import Taskcard from "../components/Taskcard";
+import { useAuth } from "../context/AuthContext";
 import { api } from "../api/client";
 import { MessageSquare, Plus, ArrowRight, RefreshCw, ExternalLink, Zap, TrendingUp, X, Star } from "lucide-react";
 
 function Project() {
+  const { user } = useAuth();
   const { id } = useParams();
   const navigate = useNavigate();
 
   const [project, setProject] = useState(null);
   const [tasks, setTasks] = useState([]);
-  const [activities, setActivities] = useState([]);
+  const [, setActivities] = useState([]);
   const [userProjects, setUserProjects] = useState([]);
   const [loading, setLoading] = useState(true);
 
@@ -129,7 +131,11 @@ function Project() {
   };
 
   useEffect(() => {
-    loadProjectData();
+    const t = setTimeout(() => {
+      loadProjectData();
+    }, 0);
+    return () => clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id]);
 
   const handleConnectRepo = async (e) => {
@@ -137,7 +143,11 @@ function Project() {
     setRepoMsg("");
 
     try {
-      await api.github.connect(id, repoUrl, repoToken || undefined, repoBranch || undefined);
+      await api.github.connect(id, {
+        repoUrl,
+        accessToken: repoToken || undefined,
+        defaultBranch: repoBranch || undefined,
+      });
       setShowRepoModal(false);
       setRepoUrl("");
       setRepoToken("");
@@ -154,7 +164,7 @@ function Project() {
       const res = await api.github.sync(id);
       alert(res.message || "Repository synchronized!");
       loadProjectData();
-    } catch (err) {
+    } catch {
       alert("Failed to sync repository.");
     } finally {
       setRepoSyncing(false);
