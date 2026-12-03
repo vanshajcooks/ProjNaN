@@ -16,6 +16,7 @@ import {
   X,
   GitCommit,
   ArrowRight,
+  Trash2,
 } from "lucide-react";
 import Sidebar from "../components/sidebar";
 import { useAuth } from "../context/AuthContext";
@@ -202,6 +203,16 @@ function Dashboard() {
       loadDashboard();
     } catch (err) {
       alert(err.message || "Failed to remove student.");
+    }
+  };
+
+  const handleDeleteClass = async (classId, className) => {
+    if (!window.confirm(`Delete class "${className}" and all its teams and projects?`)) return;
+    try {
+      await api.classes.delete(classId);
+      loadDashboard();
+    } catch (err) {
+      alert(err.message || "Failed to delete class.");
     }
   };
 
@@ -646,6 +657,14 @@ function Dashboard() {
                           title="Create project in this class"
                         >
                           + Project
+                        </button>
+                        <button
+                          className="secondary-button"
+                          style={{ fontSize: "10px", padding: "7px 9px", color: "#f87171", display: "inline-flex", alignItems: "center", justifyContent: "center" }}
+                          onClick={() => handleDeleteClass(cls.id, cls.name)}
+                          title="Delete class"
+                        >
+                          <Trash2 size={12} />
                         </button>
                       </div>
                     </div>

@@ -4,7 +4,7 @@ import Sidebar from "../components/sidebar";
 import Taskcard from "../components/Taskcard";
 import { useAuth } from "../context/AuthContext";
 import { api } from "../api/client";
-import { MessageSquare, Plus, ArrowRight, RefreshCw, ExternalLink, Zap, TrendingUp, X, Star } from "lucide-react";
+import { MessageSquare, Plus, ArrowRight, RefreshCw, ExternalLink, Zap, TrendingUp, X, Star, Trash2 } from "lucide-react";
 
 function Project() {
   const { user } = useAuth();
@@ -253,6 +253,16 @@ function Project() {
     }
   };
 
+  const handleDeleteProject = async () => {
+    if (!window.confirm(`Delete project "${project?.name}"? This cannot be undone.`)) return;
+    try {
+      await api.projects.delete(id);
+      navigate("/dashboard");
+    } catch (err) {
+      alert(err.message || "Failed to delete project.");
+    }
+  };
+
   const handleCreateFeedback = async (e) => {
     e.preventDefault();
     setSubmittingFeedback(true);
@@ -370,20 +380,39 @@ function Project() {
                 </p>
               </div>
 
-              <span
-                style={{
-                  padding: "6px 14px",
-                  borderRadius: "var(--radius-full)",
-                  fontFamily: "var(--font-mono)",
-                  fontSize: "10px",
-                  fontWeight: "700",
-                  background: "var(--pillar-emerald-bg)",
-                  color: "var(--pillar-emerald-dark)",
-                  border: "1px solid var(--pillar-emerald-border)",
-                }}
-              >
-                ● {project.status?.toUpperCase()}
-              </span>
+              <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
+                <span
+                  style={{
+                    padding: "6px 14px",
+                    borderRadius: "var(--radius-full)",
+                    fontFamily: "var(--font-mono)",
+                    fontSize: "10px",
+                    fontWeight: "700",
+                    background: "var(--pillar-emerald-bg)",
+                    color: "var(--pillar-emerald-dark)",
+                    border: "1px solid var(--pillar-emerald-border)",
+                  }}
+                >
+                  ● {project.status?.toUpperCase()}
+                </span>
+                <button
+                  type="button"
+                  onClick={handleDeleteProject}
+                  title="Delete project"
+                  className="secondary-button"
+                  style={{
+                    padding: "6px 10px",
+                    fontSize: "11px",
+                    color: "#f87171",
+                    display: "inline-flex",
+                    alignItems: "center",
+                    gap: "5px",
+                  }}
+                >
+                  <Trash2 size={13} />
+                  <span>Delete</span>
+                </button>
+              </div>
             </div>
 
             {/* PROGRESS BAR */}
