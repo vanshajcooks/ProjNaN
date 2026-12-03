@@ -243,4 +243,62 @@ describe('Authentication & RBAC API Endpoints', () => {
     assert.strictEqual(newLoginRes.status, 200);
     assert.ok(newLoginRes.body.data.token);
   });
+
+  let profileToken = '';
+
+  test('PUT /api/auth/profile updates bio and github_username', async () => {
+    const loginRes = await request(app)
+      .post('/api/auth/login')
+      .send({ email: verificationUserEmail, password: 'NewPassword123!' });
+    assert.strictEqual(loginRes.status, 200);
+    profileToken = loginRes.body.data.token;
+
+    const updateRes = await request(app)
+      .put('/api/auth/profile')
+      .set('Authorization', `Bearer ${profileToken}`)
+      .send({
+        name: 'Updated Verify User',
+        bio: 'Backend & Systems Engineer',
+        githubUsername: '@updatedverify',
+      });
+
+    assert.strictEqual(updateRes.status, 200);
+    assert.strictEqual(updateRes.body.data.name, 'Updated Verify User');
+    assert.strictEqual(updateRes.body.data.bio, 'Backend & Systems Engineer');
+    assert.strictEqual(updateRes.body.data.github_username, 'updatedverify');
+  });
+
+  test('PUT /api/auth/change-password validates current password and updates password', async () => {
+    // Wrong current password -> 401
+    const badRes = await request(app)
+      .put('/api/auth/change-password')
+      .set('Authorization', `Bearer ${profileToken}`)
+      .send({ currentPassword: 'WrongPassword1!', newPassword: 'ChangedPass123!' });
+    assert.strictEqual(badRes.status, 401);
+
+    // Valid current password -> 200
+    const okRes = await request(app)
+      .put('/api/auth/change-password')
+      .set('Authorization', `Bearer ${profileToken}`)
+      .send({ currentPassword: 'NewPassword123!', newPassword: 'ChangedPass123!' });
+    assert.strictEqual(okRes.status, 200);
+    assert.strictEqual(okRes.body.success, true);
+
+    // Login with new password works
+    const relogin = await request(app)
+      .post('/api/auth/login')
+      .send({ email: verificationUserEmail, password: 'ChangedPass123!' });
+    assert.strictEqual(relogin.status, 200);
+  });
+
+  test('GET /api/users/search finds users by query and role', async () => {
+    const res = await request(app)
+      .get('/api/users/search?q=aryan&role=student')
+      .set('Authorization', `Bearer ${authToken}`);
+
+    assert.strictEqual(res.status, 200);
+    assert.strictEqual(res.body.success, true);
+    assert.ok(Array.isArray(res.body.data));
+    assert.ok(res.body.data.some((u) => u.username === 'aryan'));
+  });
 });

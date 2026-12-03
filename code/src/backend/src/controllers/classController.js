@@ -74,4 +74,28 @@ export const classController = {
       next(error);
     }
   },
+
+  updateClass(req, res, next) {
+    try {
+      const classId = parseInt(req.params.id, 10);
+      const updated = classService.updateClass(classId, req.body, req.user.id);
+      res.status(200).json({
+        success: true,
+        message: 'Class updated successfully.',
+        data: updated,
+      });
+    } catch (error) {
+      next(error);
+    }
+  },
+
+  deleteClass(req, res, next) {
+    try {
+      const classId = parseInt(req.params.id, 10);
+      const result = classService.deleteClass(classId, req.user.id);
+      res.status(200).json(result);
+    } catch (error) {
+      next(error);
+    }
+  },
 };

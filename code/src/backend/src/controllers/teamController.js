@@ -81,4 +81,38 @@ export const teamController = {
       next(error);
     }
   },
+
+  updateTeam(req, res, next) {
+    try {
+      const teamId = parseInt(req.params.id, 10);
+      const updated = teamService.updateTeam(teamId, req.body, req.user.id);
+      res.status(200).json({
+        success: true,
+        message: 'Team updated successfully.',
+        data: updated,
+      });
+    } catch (error) {
+      next(error);
+    }
+  },
+
+  deleteTeam(req, res, next) {
+    try {
+      const teamId = parseInt(req.params.id, 10);
+      const result = teamService.deleteTeam(teamId, req.user.id);
+      res.status(200).json(result);
+    } catch (error) {
+      next(error);
+    }
+  },
+
+  leaveTeam(req, res, next) {
+    try {
+      const teamId = parseInt(req.params.id, 10);
+      const result = teamService.leaveTeam(teamId, req.user.id);
+      res.status(200).json(result);
+    } catch (error) {
+      next(error);
+    }
+  },
 };

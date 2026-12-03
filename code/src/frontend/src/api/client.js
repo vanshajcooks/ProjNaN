@@ -43,6 +43,16 @@ export const api = {
         body: JSON.stringify(userData),
       }),
     me: () => request('/auth/me'),
+    updateProfile: (data) =>
+      request('/auth/profile', {
+        method: 'PUT',
+        body: JSON.stringify(data),
+      }),
+    changePassword: (data) =>
+      request('/auth/change-password', {
+        method: 'PUT',
+        body: JSON.stringify(data),
+      }),
     logout: () => {
       localStorage.removeItem('projnan_token');
       localStorage.removeItem('projnan_user');
@@ -69,6 +79,13 @@ export const api = {
       }),
   },
 
+  users: {
+    search: (params = {}) => {
+      const qs = new URLSearchParams(params).toString();
+      return request(`/users/search${qs ? `?${qs}` : ''}`);
+    },
+  },
+
   classes: {
     getAll: () => request('/classes'),
     getById: (id) => request(`/classes/${id}`),
@@ -76,6 +93,15 @@ export const api = {
       request('/classes', {
         method: 'POST',
         body: JSON.stringify(data),
+      }),
+    update: (id, data) =>
+      request(`/classes/${id}`, {
+        method: 'PUT',
+        body: JSON.stringify(data),
+      }),
+    delete: (id) =>
+      request(`/classes/${id}`, {
+        method: 'DELETE',
       }),
     join: (code) =>
       request('/classes/join', {
@@ -95,6 +121,19 @@ export const api = {
       request('/teams', {
         method: 'POST',
         body: JSON.stringify(data),
+      }),
+    update: (id, data) =>
+      request(`/teams/${id}`, {
+        method: 'PUT',
+        body: JSON.stringify(data),
+      }),
+    delete: (id) =>
+      request(`/teams/${id}`, {
+        method: 'DELETE',
+      }),
+    leave: (id) =>
+      request(`/teams/${id}/leave`, {
+        method: 'POST',
       }),
     addMember: (teamId, userId, role) =>
       request(`/teams/${teamId}/members`, {
@@ -124,6 +163,10 @@ export const api = {
         method: 'PUT',
         body: JSON.stringify(data),
       }),
+    delete: (id) =>
+      request(`/projects/${id}`, {
+        method: 'DELETE',
+      }),
     addMilestone: (id, data) =>
       request(`/projects/${id}/milestones`, {
         method: 'POST',
@@ -133,6 +176,10 @@ export const api = {
       request(`/projects/${projectId}/milestones/${milestoneId}`, {
         method: 'PUT',
         body: JSON.stringify(data),
+      }),
+    deleteMilestone: (projectId, milestoneId) =>
+      request(`/projects/${projectId}/milestones/${milestoneId}`, {
+        method: 'DELETE',
       }),
   },
 
@@ -180,6 +227,10 @@ export const api = {
         body: JSON.stringify(payload),
       });
     },
+    disconnect: (projectId) =>
+      request(`/github/${projectId}`, {
+        method: 'DELETE',
+      }),
     get: (projectId) => request(`/github/${projectId}`),
     getStatus: (projectId) => request(`/github/${projectId}/status`),
     sync: (projectId) =>
@@ -216,11 +267,20 @@ export const api = {
 
   chat: {
     getChannels: (projectId) => request(`/chat/projects/${projectId}/channels`),
+    createChannel: (projectId, data) =>
+      request(`/chat/projects/${projectId}/channels`, {
+        method: 'POST',
+        body: JSON.stringify(data),
+      }),
     getMessages: (channelId) => request(`/chat/channels/${channelId}/messages`),
     sendMessage: (channelId, message) =>
       request(`/chat/channels/${channelId}/messages`, {
         method: 'POST',
         body: JSON.stringify({ message }),
+      }),
+    deleteMessage: (messageId) =>
+      request(`/chat/messages/${messageId}`, {
+        method: 'DELETE',
       }),
   },
 

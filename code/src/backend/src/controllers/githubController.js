@@ -9,6 +9,7 @@ export const githubController = {
         projectId,
         repoUrl,
         defaultBranch,
+        userId: req.user.id,
       });
 
       res.status(200).json({
@@ -37,7 +38,7 @@ export const githubController = {
   async syncRepository(req, res, next) {
     try {
       const projectId = parseInt(req.params.projectId, 10);
-      const result = await githubService.syncRepository(projectId);
+      const result = await githubService.syncRepository(projectId, req.user.id);
       res.status(200).json(result);
     } catch (error) {
       next(error);
@@ -126,6 +127,16 @@ export const githubController = {
         success: true,
         data: status,
       });
+    } catch (error) {
+      next(error);
+    }
+  },
+
+  disconnectRepository(req, res, next) {
+    try {
+      const projectId = parseInt(req.params.projectId, 10);
+      const result = githubService.disconnectRepository(projectId, req.user.id);
+      res.status(200).json(result);
     } catch (error) {
       next(error);
     }

@@ -626,4 +626,180 @@ describe('Core Workflow Integration: Classes, Teams, Projects & Tasks', () => {
     assert.strictEqual(finalNotifsRes.status, 200);
     assert.strictEqual(finalNotifsRes.body.data.unreadCount, 0);
   });
+
+  // 11. Phase 1 Regressions: Task Rejection Notification & GitHub Sync Error Status
+  test('Teacher rejection of task evidence sends rejection notification and does not award XP', async () => {
+    // 1. Create a task assigned to student
+    const createRes = await request(app)
+      .post('/api/tasks')
+      .set('Authorization', `Bearer ${studentToken}`)
+      .send({
+        projectId,
+        title: 'Task for Rejection Test',
+        priority: 'medium',
+        xpValue: 80,
+      });
+    assert.strictEqual(createRes.status, 201);
+    const rejTaskId = createRes.body.data.id;
+
+    // 2. Submit evidence
+    const evRes = await request(app)
+      .post(`/api/tasks/${rejTaskId}/evidence`)
+      .set('Authorization', `Bearer ${studentToken}`)
+      .send({ evidence: 'Initial draft without tests' });
+    assert.strictEqual(evRes.status, 200);
+
+    // 3. Teacher rejects evidence
+    const rejectRes = await request(app)
+      .post(`/api/tasks/${rejTaskId}/verify`)
+      .set('Authorization', `Bearer ${teacherToken}`)
+      .send({ approved: false, feedbackNote: 'Please add unit tests before approval.' });
+    assert.strictEqual(rejectRes.status, 200);
+    assert.strictEqual(rejectRes.body.data.status, 'In Progress');
+    assert.strictEqual(rejectRes.body.data.verification_status, 'rejected');
+
+    // 4. Verify student received rejection notification
+    const notifsRes = await request(app)
+      .get('/api/notifications')
+      .set('Authorization', `Bearer ${studentToken}`);
+    assert.strictEqual(notifsRes.status, 200);
+    const rejNotif = notifsRes.body.data.items.find(
+      (n) => n.type === 'task_verification' && n.title === 'Task Verification Rejected'
+    );
+    assert.ok(rejNotif, 'Student should receive a Task Verification Rejected notification');
+    assert.ok(rejNotif.message.includes('Please add unit tests'));
+  });
+
+  test('GitHub sync sets sync_status to error when remote returns 404 or fetch fails', async () => {
+    const originalFetch = globalThis.fetch;
+    globalThis.fetch = async () => ({
+      ok: false,
+      status: 404,
+      statusText: 'Not Found',
+      json: async () => ({ message: 'Not Found' }),
+    });
+    try {
+      const sync404Res = await request(app)
+        .post(`/api/github/${projectId}/sync`)
+        .set('Authorization', `Bearer ${studentToken}`);
+      assert.strictEqual(sync404Res.status, 200);
+      assert.strictEqual(sync404Res.body.syncStatus, 'error');
+
+      const repo404Res = await request(app)
+        .get(`/api/github/${projectId}`)
+        .set('Authorization', `Bearer ${studentToken}`);
+      assert.strictEqual(repo404Res.status, 200);
+      assert.strictEqual(repo404Res.body.data.sync_status, 'error');
+      assert.ok(repo404Res.body.data.sync_error.includes('404'));
+    } finally {
+      globalThis.fetch = originalFetch;
+    }
+
+    globalThis.fetch = async () => {
+      throw new Error('Network unreachable');
+    };
+    try {
+      const syncRes = await request(app)
+        .post(`/api/github/${projectId}/sync`)
+        .set('Authorization', `Bearer ${studentToken}`);
+      assert.strictEqual(syncRes.status, 200);
+      assert.strictEqual(syncRes.body.syncStatus, 'error');
+
+      const repoRes = await request(app)
+        .get(`/api/github/${projectId}`)
+        .set('Authorization', `Bearer ${studentToken}`);
+      assert.strictEqual(repoRes.status, 200);
+      assert.strictEqual(repoRes.body.data.sync_status, 'error');
+      assert.ok(repoRes.body.data.sync_error.includes('Network unreachable'));
+    } finally {
+      globalThis.fetch = originalFetch;
+    }
+  });
+
+  // 12. Phase 3: Full CRUD Lifecycle (Update / Leave / Delete)
+  test('Phase 3 CRUD: update class, update/leave/delete team, delete milestone/project, disconnect GitHub', async () => {
+    // 1. Teacher updates class
+    const updClassRes = await request(app)
+      .put(`/api/classes/${classId}`)
+      .set('Authorization', `Bearer ${teacherToken}`)
+      .send({ name: 'Renamed SE Capstone', description: 'Updated class description' });
+    assert.strictEqual(updClassRes.status, 200);
+    assert.strictEqual(updClassRes.body.data.name, 'Renamed SE Capstone');
+
+    // 2. Register a second student, join class, add to team, and test leaveTeam + leadership transfer
+    const u = Date.now();
+    const s2Res = await request(app)
+      .post('/api/auth/register')
+      .send({
+        name: 'Teammate Two',
+        username: `teammate2_${u}`,
+        email: `teammate2_${u}@example.com`,
+        password: 'Password123!',
+        role: 'student',
+      });
+    assert.strictEqual(s2Res.status, 201);
+    const s2Token = s2Res.body.data.token;
+    const s2Id = s2Res.body.data.user.id;
+
+    const addMemRes = await request(app)
+      .post(`/api/teams/${teamId}/members`)
+      .set('Authorization', `Bearer ${studentToken}`)
+      .send({ userId: s2Id, role: 'member' });
+    assert.strictEqual(addMemRes.status, 200);
+
+    // Leader cannot leave without transferring leadership
+    const leaderLeaveRes = await request(app)
+      .post(`/api/teams/${teamId}/leave`)
+      .set('Authorization', `Bearer ${studentToken}`);
+    assert.strictEqual(leaderLeaveRes.status, 400);
+
+    // Non-leader member can leave
+    const s2LeaveRes = await request(app)
+      .post(`/api/teams/${teamId}/leave`)
+      .set('Authorization', `Bearer ${s2Token}`);
+    assert.strictEqual(s2LeaveRes.status, 200);
+
+    // Rename team
+    const updTeamRes = await request(app)
+      .put(`/api/teams/${teamId}`)
+      .set('Authorization', `Bearer ${studentToken}`)
+      .send({ name: 'Cloud Ninjas v2' });
+    assert.strictEqual(updTeamRes.status, 200);
+    assert.strictEqual(updTeamRes.body.data.name, 'Cloud Ninjas v2');
+
+    // 3. Disconnect GitHub repo
+    const discGhRes = await request(app)
+      .delete(`/api/github/${projectId}`)
+      .set('Authorization', `Bearer ${studentToken}`);
+    assert.strictEqual(discGhRes.status, 200);
+
+    // 4. Create & delete milestone
+    const msCreateRes = await request(app)
+      .post(`/api/projects/${projectId}/milestones`)
+      .set('Authorization', `Bearer ${studentToken}`)
+      .send({ title: 'Temp Milestone', xpReward: 50 });
+    assert.strictEqual(msCreateRes.status, 201);
+    const tempMilestoneId = msCreateRes.body.data.id;
+
+    const delMsRes = await request(app)
+      .delete(`/api/projects/${projectId}/milestones/${tempMilestoneId}`)
+      .set('Authorization', `Bearer ${studentToken}`);
+    assert.strictEqual(delMsRes.status, 200);
+
+    // 5. Delete project, team, and class
+    const delProjRes = await request(app)
+      .delete(`/api/projects/${projectId}`)
+      .set('Authorization', `Bearer ${studentToken}`);
+    assert.strictEqual(delProjRes.status, 200);
+
+    const delTeamRes = await request(app)
+      .delete(`/api/teams/${teamId}`)
+      .set('Authorization', `Bearer ${studentToken}`);
+    assert.strictEqual(delTeamRes.status, 200);
+
+    const delClassRes = await request(app)
+      .delete(`/api/classes/${classId}`)
+      .set('Authorization', `Bearer ${teacherToken}`);
+    assert.strictEqual(delClassRes.status, 200);
+  });
 });

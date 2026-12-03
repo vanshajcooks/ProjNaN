@@ -95,4 +95,45 @@ export const authController = {
       next(error);
     }
   },
+
+  updateProfile(req, res, next) {
+    try {
+      const updated = authService.updateProfile(req.user.id, req.body);
+      res.status(200).json({
+        success: true,
+        message: 'Profile updated successfully.',
+        data: updated,
+      });
+    } catch (error) {
+      next(error);
+    }
+  },
+
+  async changePassword(req, res, next) {
+    try {
+      const { currentPassword, newPassword } = req.body;
+      const result = await authService.changePassword(req.user.id, { currentPassword, newPassword });
+      res.status(200).json(result);
+    } catch (error) {
+      next(error);
+    }
+  },
+
+  searchUsers(req, res, next) {
+    try {
+      const { q, role, classId, limit } = req.query;
+      const users = authService.searchUsers({
+        q,
+        role,
+        classId: classId ? parseInt(classId, 10) : null,
+        limit,
+      });
+      res.status(200).json({
+        success: true,
+        data: users,
+      });
+    } catch (error) {
+      next(error);
+    }
+  },
 };

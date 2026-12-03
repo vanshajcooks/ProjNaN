@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import authRoutes from './authRoutes.js';
+import userRoutes from './userRoutes.js';
 import classRoutes from './classRoutes.js';
 import teamRoutes from './teamRoutes.js';
 import projectRoutes from './projectRoutes.js';
@@ -22,6 +23,7 @@ apiRouter.get('/health', (req, res) => {
 });
 
 apiRouter.use('/auth', authRoutes);
+apiRouter.use('/users', userRoutes);
 apiRouter.use('/classes', classRoutes);
 apiRouter.use('/teams', teamRoutes);
 apiRouter.use('/projects', projectRoutes);

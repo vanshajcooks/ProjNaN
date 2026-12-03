@@ -162,4 +162,52 @@ export const classService = {
 
     return { success: true, message: 'Student removed from class.' };
   },
+
+  updateClass(classId, { name, description }, teacherId) {
+    const classData = queryOne('SELECT * FROM classes WHERE id = ?;', [classId]);
+    if (!classData) {
+      const err = new Error('Class not found.');
+      err.statusCode = 404;
+      throw err;
+    }
+
+    if (Number(classData.teacher_id) !== Number(teacherId)) {
+      const err = new Error('Only the class teacher can update this class.');
+      err.statusCode = 403;
+      throw err;
+    }
+
+    const updatedName = name !== undefined ? name.trim() : classData.name;
+    if (!updatedName) {
+      const err = new Error('Class name cannot be empty.');
+      err.statusCode = 400;
+      throw err;
+    }
+    const updatedDesc = description !== undefined ? description.trim() : classData.description;
+
+    execute(
+      'UPDATE classes SET name = ?, description = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?;',
+      [updatedName, updatedDesc, classId]
+    );
+
+    return queryOne('SELECT * FROM classes WHERE id = ?;', [classId]);
+  },
+
+  deleteClass(classId, teacherId) {
+    const classData = queryOne('SELECT teacher_id FROM classes WHERE id = ?;', [classId]);
+    if (!classData) {
+      const err = new Error('Class not found.');
+      err.statusCode = 404;
+      throw err;
+    }
+
+    if (Number(classData.teacher_id) !== Number(teacherId)) {
+      const err = new Error('Only the class teacher can delete this class.');
+      err.statusCode = 403;
+      throw err;
+    }
+
+    execute('DELETE FROM classes WHERE id = ?;', [classId]);
+    return { success: true, message: 'Class deleted successfully.' };
+  },
 };

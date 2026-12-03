@@ -1,4 +1,5 @@
 import { execute, queryAll, queryOne, transaction } from '../config/database.js';
+import { assertTeamLeadershipOrTeacher } from '../utils/accessControl.js';
 
 export const teamService = {
   createTeam({ name, classId, leaderId }) {
@@ -107,12 +108,7 @@ export const teamService = {
   },
 
   addMember({ teamId, userId, role = 'member', requesterId }) {
-    const team = queryOne('SELECT * FROM teams WHERE id = ?;', [teamId]);
-    if (!team) {
-      const err = new Error('Team not found.');
-      err.statusCode = 404;
-      throw err;
-    }
+    const team = assertTeamLeadershipOrTeacher(teamId, requesterId);
 
     // Check user exists
     const user = queryOne('SELECT id FROM users WHERE id = ?;', [userId]);
@@ -145,12 +141,7 @@ export const teamService = {
   },
 
   removeMember({ teamId, userId, requesterId }) {
-    const team = queryOne('SELECT * FROM teams WHERE id = ?;', [teamId]);
-    if (!team) {
-      const err = new Error('Team not found.');
-      err.statusCode = 404;
-      throw err;
-    }
+    const team = assertTeamLeadershipOrTeacher(teamId, requesterId);
 
     // Cannot remove leader unless transferred
     if (team.leader_id === userId) {
@@ -162,5 +153,83 @@ export const teamService = {
     execute('DELETE FROM team_members WHERE team_id = ? AND user_id = ?;', [teamId, userId]);
 
     return { success: true, message: 'Member removed from team.' };
+  },
+
+  updateTeam(teamId, { name, leaderId }, requesterId) {
+    const team = assertTeamLeadershipOrTeacher(teamId, requesterId);
+
+    const updatedName = name !== undefined ? name.trim() : team.name;
+    if (!updatedName) {
+      const err = new Error('Team name cannot be empty.');
+      err.statusCode = 400;
+      throw err;
+    }
+
+    return transaction(() => {
+      let updatedLeaderId = team.leader_id;
+      if (leaderId !== undefined && leaderId !== null && Number(leaderId) !== Number(team.leader_id)) {
+        const targetMember = queryOne(
+          'SELECT id FROM team_members WHERE team_id = ? AND user_id = ?;',
+          [teamId, leaderId]
+        );
+        if (!targetMember) {
+          const err = new Error('New leader must already be a member of the team.');
+          err.statusCode = 400;
+          throw err;
+        }
+        if (team.leader_id) {
+          execute("UPDATE team_members SET role = 'member' WHERE team_id = ? AND user_id = ?;", [
+            teamId,
+            team.leader_id,
+          ]);
+        }
+        execute("UPDATE team_members SET role = 'leader' WHERE team_id = ? AND user_id = ?;", [
+          teamId,
+          leaderId,
+        ]);
+        updatedLeaderId = Number(leaderId);
+      }
+
+      execute(
+        'UPDATE teams SET name = ?, leader_id = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?;',
+        [updatedName, updatedLeaderId, teamId]
+      );
+
+      return this.getTeamById(teamId);
+    });
+  },
+
+  deleteTeam(teamId, requesterId) {
+    assertTeamLeadershipOrTeacher(teamId, requesterId);
+    execute('DELETE FROM teams WHERE id = ?;', [teamId]);
+    return { success: true, message: 'Team deleted successfully.' };
+  },
+
+  leaveTeam(teamId, userId) {
+    const team = queryOne('SELECT * FROM teams WHERE id = ?;', [teamId]);
+    if (!team) {
+      const err = new Error('Team not found.');
+      err.statusCode = 404;
+      throw err;
+    }
+
+    const membership = queryOne(
+      'SELECT id FROM team_members WHERE team_id = ? AND user_id = ?;',
+      [teamId, userId]
+    );
+    if (!membership) {
+      const err = new Error('You are not a member of this team.');
+      err.statusCode = 404;
+      throw err;
+    }
+
+    if (Number(team.leader_id) === Number(userId)) {
+      const err = new Error('Team leader cannot leave without transferring leadership or deleting the team.');
+      err.statusCode = 400;
+      throw err;
+    }
+
+    execute('DELETE FROM team_members WHERE team_id = ? AND user_id = ?;', [teamId, userId]);
+    return { success: true, message: 'Left team successfully.' };
   },
 };

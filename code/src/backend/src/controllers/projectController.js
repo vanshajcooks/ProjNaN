@@ -71,7 +71,7 @@ export const projectController = {
   updateProject(req, res, next) {
     try {
       const projectId = parseInt(req.params.id, 10);
-      const updated = projectService.updateProject(projectId, req.body);
+      const updated = projectService.updateProject(projectId, req.body, req.user?.id);
       res.status(200).json({
         success: true,
         message: 'Project updated.',
@@ -85,7 +85,7 @@ export const projectController = {
   createMilestone(req, res, next) {
     try {
       const projectId = parseInt(req.params.id, 10);
-      const milestone = projectService.createMilestone(projectId, req.body);
+      const milestone = projectService.createMilestone(projectId, req.body, req.user?.id);
       res.status(201).json({
         success: true,
         message: 'Milestone created.',
@@ -99,12 +99,32 @@ export const projectController = {
   updateMilestone(req, res, next) {
     try {
       const milestoneId = parseInt(req.params.mId, 10);
-      const milestone = projectService.updateMilestone(milestoneId, req.body);
+      const milestone = projectService.updateMilestone(milestoneId, req.body, req.user?.id);
       res.status(200).json({
         success: true,
         message: 'Milestone updated.',
         data: milestone,
       });
+    } catch (error) {
+      next(error);
+    }
+  },
+
+  deleteProject(req, res, next) {
+    try {
+      const projectId = parseInt(req.params.id, 10);
+      const result = projectService.deleteProject(projectId, req.user.id);
+      res.status(200).json(result);
+    } catch (error) {
+      next(error);
+    }
+  },
+
+  deleteMilestone(req, res, next) {
+    try {
+      const milestoneId = parseInt(req.params.mId, 10);
+      const result = projectService.deleteMilestone(milestoneId, req.user.id);
+      res.status(200).json(result);
     } catch (error) {
       next(error);
     }

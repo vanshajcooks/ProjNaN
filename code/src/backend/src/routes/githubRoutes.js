@@ -7,6 +7,7 @@ const router = Router();
 router.use(authenticate);
 
 router.post('/:projectId/connect', githubController.connectRepository);
+router.delete('/:projectId', githubController.disconnectRepository);
 router.get('/:projectId', githubController.getRepository);
 router.get('/:projectId/status', githubController.getSyncStatus);
 router.post('/:projectId/sync', githubController.syncRepository);

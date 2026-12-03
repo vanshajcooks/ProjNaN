@@ -1,4 +1,6 @@
 import { execute, queryAll, queryOne, transaction } from '../config/database.js';
+import { awardUserXp } from '../utils/xpUtils.js';
+import { assertProjectAccess, assertTeamLeadershipOrTeacher } from '../utils/accessControl.js';
 
 export const projectService = {
   createProject({ name, description, teamId, classId, goals = [], tags = [], userId, userRole }) {
@@ -167,7 +169,7 @@ export const projectService = {
 
     // Repository connection
     const repository = queryOne(
-      'SELECT id, repo_url, repo_name, owner, default_branch, last_synced_at FROM repositories WHERE project_id = ?;',
+      'SELECT id, repo_url, repo_name, owner, default_branch, sync_status, sync_error, last_synced_at FROM repositories WHERE project_id = ?;',
       [projectId]
     );
 
@@ -303,13 +305,14 @@ export const projectService = {
     });
   },
 
-  updateProject(projectId, { name, description, status, goals, tags }) {
+  updateProject(projectId, { name, description, status, goals, tags }, userId = null) {
     const existing = queryOne('SELECT * FROM projects WHERE id = ?;', [projectId]);
     if (!existing) {
       const err = new Error('Project not found.');
       err.statusCode = 404;
       throw err;
     }
+    if (userId) assertProjectAccess(projectId, userId);
 
     const updatedName = name !== undefined ? name.trim() : existing.name;
     const updatedDesc = description !== undefined ? description.trim() : existing.description;
@@ -328,7 +331,8 @@ export const projectService = {
   },
 
   // Milestones
-  createMilestone(projectId, { title, description, dueDate, xpReward = 100 }) {
+  createMilestone(projectId, { title, description, dueDate, xpReward = 100 }, userId = null) {
+    if (userId) assertProjectAccess(projectId, userId);
     if (!title || !title.trim()) {
       const err = new Error('Milestone title is required.');
       err.statusCode = 400;
@@ -344,13 +348,14 @@ export const projectService = {
     return queryOne('SELECT * FROM milestones WHERE id = ?;', [Number(result.lastInsertRowid)]);
   },
 
-  updateMilestone(milestoneId, { title, description, dueDate, status }) {
+  updateMilestone(milestoneId, { title, description, dueDate, status }, userId = null) {
     const existing = queryOne('SELECT * FROM milestones WHERE id = ?;', [milestoneId]);
     if (!existing) {
       const err = new Error('Milestone not found.');
       err.statusCode = 404;
       throw err;
     }
+    if (userId) assertProjectAccess(existing.project_id, userId);
 
     const updatedTitle = title !== undefined ? title.trim() : existing.title;
     const updatedDesc = description !== undefined ? description.trim() : existing.description;
@@ -371,11 +376,7 @@ export const projectService = {
       if (project) {
         const members = queryAll('SELECT user_id FROM team_members WHERE team_id = ?;', [project.team_id]);
         for (const m of members) {
-          execute('UPDATE users SET xp = xp + ?, points = points + ? WHERE id = ?;', [
-            existing.xp_reward,
-            existing.xp_reward,
-            m.user_id,
-          ]);
+          awardUserXp(m.user_id, existing.xp_reward, existing.xp_reward);
           execute(
             `INSERT INTO contributions (user_id, project_id, activity_type, points, xp, description)
              VALUES (?, ?, 'milestone_bonus', ?, ?, ?);`,
@@ -386,5 +387,31 @@ export const projectService = {
     }
 
     return queryOne('SELECT * FROM milestones WHERE id = ?;', [milestoneId]);
+  },
+
+  deleteProject(projectId, userId) {
+    const project = queryOne('SELECT id, team_id FROM projects WHERE id = ?;', [projectId]);
+    if (!project) {
+      const err = new Error('Project not found.');
+      err.statusCode = 404;
+      throw err;
+    }
+
+    assertTeamLeadershipOrTeacher(project.team_id, userId);
+    execute('DELETE FROM projects WHERE id = ?;', [projectId]);
+    return { success: true, message: 'Project deleted successfully.' };
+  },
+
+  deleteMilestone(milestoneId, userId) {
+    const existing = queryOne('SELECT id, project_id FROM milestones WHERE id = ?;', [milestoneId]);
+    if (!existing) {
+      const err = new Error('Milestone not found.');
+      err.statusCode = 404;
+      throw err;
+    }
+
+    assertProjectAccess(existing.project_id, userId);
+    execute('DELETE FROM milestones WHERE id = ?;', [milestoneId]);
+    return { success: true, message: 'Milestone deleted successfully.' };
   },
 };

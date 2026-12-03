@@ -2,7 +2,23 @@ import crypto from 'crypto';
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 import { config } from '../config/env.js';
-import { execute, queryOne, transaction } from '../config/database.js';
+import { execute, queryAll, queryOne, transaction } from '../config/database.js';
+
+function validatePasswordComplexity(password) {
+  const hasMinLen = password && password.length >= 8;
+  const hasUpper = /[A-Z]/.test(password || '');
+  const hasLower = /[a-z]/.test(password || '');
+  const hasNumber = /[0-9]/.test(password || '');
+  const hasSpecial = /[!@#$%^&*(),.?":{}|<>_\-+=[\]\\\/~`';]/.test(password || '');
+
+  if (!hasMinLen || !hasUpper || !hasLower || !hasNumber || !hasSpecial) {
+    const err = new Error(
+      'Password must be at least 8 characters long and contain at least one uppercase letter, one lowercase letter, one number, and one special character.'
+    );
+    err.statusCode = 400;
+    throw err;
+  }
+}
 
 function generateAvatar(name) {
   if (!name) return 'U';
@@ -54,18 +70,7 @@ export const authService = {
       throw err;
     }
 
-    // Password complexity: min 8 chars, 1 uppercase, 1 lowercase, 1 number, 1 special char
-    const hasMinLen = password.length >= 8;
-    const hasUpper = /[A-Z]/.test(password);
-    const hasLower = /[a-z]/.test(password);
-    const hasNumber = /[0-9]/.test(password);
-    const hasSpecial = /[!@#$%^&*(),.?":{}|<>_\-+=[\]\\\/~`';]/.test(password);
-
-    if (!hasMinLen || !hasUpper || !hasLower || !hasNumber || !hasSpecial) {
-      const err = new Error('Password must be at least 8 characters long and contain at least one uppercase letter, one lowercase letter, one number, and one special character.');
-      err.statusCode = 400;
-      throw err;
-    }
+    validatePasswordComplexity(password);
 
     const validRole = role === 'teacher' ? 'teacher' : 'student';
 
@@ -91,7 +96,7 @@ export const authService = {
     return transaction(() => {
       const userInsert = execute(
         `INSERT INTO users (name, username, email, password_hash, role, avatar, xp, points, rank, email_verified, verification_token)
-         VALUES (?, ?, ?, ?, ?, ?, 0, 0, 'Level 1', 0, ?);`,
+         VALUES (?, ?, ?, ?, ?, ?, 0, 0, 'Novice', 0, ?);`,
         [trimmedName, normalizedUsername, normalizedEmail, passwordHash, validRole, avatar, verificationToken]
       );
 
@@ -296,20 +301,7 @@ export const authService = {
       throw err;
     }
 
-    // Password complexity check
-    const hasMinLen = newPassword.length >= 8;
-    const hasUpper = /[A-Z]/.test(newPassword);
-    const hasLower = /[a-z]/.test(newPassword);
-    const hasNumber = /[0-9]/.test(newPassword);
-    const hasSpecial = /[!@#$%^&*(),.?":{}|<>_\-+=[\]\\\/~`';]/.test(newPassword);
-
-    if (!hasMinLen || !hasUpper || !hasLower || !hasNumber || !hasSpecial) {
-      const err = new Error(
-        'Password must be at least 8 characters long and contain at least one uppercase letter, one lowercase letter, one number, and one special character.'
-      );
-      err.statusCode = 400;
-      throw err;
-    }
+    validatePasswordComplexity(newPassword);
 
     const passwordHash = await bcrypt.hash(newPassword, 10);
 
@@ -322,5 +314,118 @@ export const authService = {
       success: true,
       message: 'Password reset successfully. You can now log in with your new password.',
     };
+  },
+
+  updateProfile(userId, { name, bio, avatar, githubUsername, github_username }) {
+    const existing = queryOne('SELECT * FROM users WHERE id = ?;', [userId]);
+    if (!existing) {
+      const err = new Error('User not found.');
+      err.statusCode = 404;
+      throw err;
+    }
+
+    let updatedName = existing.name;
+    if (name !== undefined) {
+      const trimmed = String(name).trim();
+      if (trimmed.length < 2 || trimmed.length > 100) {
+        const err = new Error('Full name must be between 2 and 100 characters.');
+        err.statusCode = 400;
+        throw err;
+      }
+      updatedName = trimmed;
+    }
+
+    const updatedBio = bio !== undefined ? String(bio).trim() : existing.bio;
+    const updatedAvatar = avatar !== undefined && String(avatar).trim()
+      ? String(avatar).trim().substring(0, 8)
+      : existing.avatar;
+
+    const rawGh = githubUsername !== undefined ? githubUsername : github_username;
+    let updatedGithub = existing.github_username;
+    if (rawGh !== undefined) {
+      const cleaned = rawGh === null ? '' : String(rawGh).trim().replace(/^@/, '');
+      if (cleaned && !/^[a-zA-Z0-9-]{1,39}$/.test(cleaned)) {
+        const err = new Error('Invalid GitHub username format.');
+        err.statusCode = 400;
+        throw err;
+      }
+      updatedGithub = cleaned || null;
+    }
+
+    execute(
+      `UPDATE users
+       SET name = ?, bio = ?, avatar = ?, github_username = ?, updated_at = CURRENT_TIMESTAMP
+       WHERE id = ?;`,
+      [updatedName, updatedBio, updatedAvatar, updatedGithub, userId]
+    );
+
+    return this.getCurrentUser(userId);
+  },
+
+  async changePassword(userId, { currentPassword, newPassword }) {
+    if (!currentPassword || !newPassword) {
+      const err = new Error('Current password and new password are required.');
+      err.statusCode = 400;
+      throw err;
+    }
+
+    const user = queryOne('SELECT id, password_hash FROM users WHERE id = ?;', [userId]);
+    if (!user) {
+      const err = new Error('User not found.');
+      err.statusCode = 404;
+      throw err;
+    }
+
+    const isMatch = await bcrypt.compare(currentPassword, user.password_hash);
+    if (!isMatch) {
+      const err = new Error('Current password is incorrect.');
+      err.statusCode = 401;
+      throw err;
+    }
+
+    validatePasswordComplexity(newPassword);
+
+    const passwordHash = await bcrypt.hash(newPassword, 10);
+    execute('UPDATE users SET password_hash = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?;', [
+      passwordHash,
+      userId,
+    ]);
+
+    return {
+      success: true,
+      message: 'Password changed successfully.',
+    };
+  },
+
+  searchUsers({ q = '', role = '', classId = null, limit = 20 } = {}) {
+    const lim = Math.min(Math.max(parseInt(limit, 10) || 20, 1), 50);
+    let sql = `
+      SELECT DISTINCT u.id, u.name, u.username, u.avatar, u.role, u.rank, u.xp, u.github_username
+      FROM users u
+    `;
+    const params = [];
+
+    if (classId) {
+      sql += ' JOIN class_members cm ON u.id = cm.user_id AND cm.class_id = ?';
+      params.push(classId);
+    }
+
+    sql += ' WHERE 1=1';
+
+    if (role && (role === 'student' || role === 'teacher')) {
+      sql += ' AND u.role = ?';
+      params.push(role);
+    }
+
+    if (q && q.trim()) {
+      const pattern = `%${q.trim()}%`;
+      sql += ' AND (u.name LIKE ? OR u.username LIKE ? OR u.email LIKE ?)';
+      params.push(pattern, pattern, pattern);
+    }
+
+    sql += ' ORDER BY u.name ASC LIMIT ?;';
+    params.push(lim);
+
+    return queryAll(sql, params);
   },
 };

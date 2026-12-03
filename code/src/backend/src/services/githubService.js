@@ -1,6 +1,7 @@
 import { config } from '../config/env.js';
 import { execute, queryAll, queryOne, transaction } from '../config/database.js';
 import { progressService } from './progressService.js';
+import { assertProjectAccess } from '../utils/accessControl.js';
 
 function parseGitHubUrl(url) {
   if (!url) return null;
@@ -12,13 +13,28 @@ function parseGitHubUrl(url) {
   return null;
 }
 
+function matchProjectTeamMember(projectId, authorLogin) {
+  if (!authorLogin || authorLogin === 'unknown') return null;
+  return queryOne(
+    `SELECT u.id
+     FROM users u
+     JOIN team_members tm ON u.id = tm.user_id
+     JOIN projects p ON p.team_id = tm.team_id
+     WHERE p.id = ?
+       AND (LOWER(u.github_username) = LOWER(?) OR LOWER(u.username) = LOWER(?) OR LOWER(u.name) = LOWER(?))
+     LIMIT 1;`,
+    [projectId, authorLogin, authorLogin, authorLogin]
+  );
+}
+
 export const githubService = {
-  connectRepository({ projectId, repoUrl, defaultBranch = 'main', accessToken }) {
+  connectRepository({ projectId, repoUrl, defaultBranch = 'main', accessToken, userId = null }) {
     if (!projectId || !repoUrl) {
       const err = new Error('Project ID and repository URL are required.');
       err.statusCode = 400;
       throw err;
     }
+    if (userId) assertProjectAccess(projectId, userId);
 
     const parsed = parseGitHubUrl(repoUrl);
     if (!parsed) {
@@ -66,7 +82,8 @@ export const githubService = {
     );
   },
 
-  async syncRepository(projectId) {
+  async syncRepository(projectId, userId = null) {
+    if (userId) assertProjectAccess(projectId, userId);
     const repo = queryOne('SELECT * FROM repositories WHERE project_id = ?;', [projectId]);
     if (!repo) {
       const err = new Error('No repository connected to this project.');
@@ -99,10 +116,7 @@ export const githubService = {
             const message = c.commit?.message?.split('\n')[0] || 'Commit update';
             const date = c.commit?.author?.date || new Date().toISOString();
 
-            const matchedUser = queryOne(
-              'SELECT id FROM users WHERE LOWER(github_username) = LOWER(?) OR LOWER(name) LIKE LOWER(?);',
-              [authorLogin, `%${authorLogin}%`]
-            );
+            const matchedUser = matchProjectTeamMember(projectId, authorLogin);
 
             const existingActivity = queryOne(
               'SELECT id FROM github_activities WHERE repository_id = ? AND commit_hash = ? AND activity_type = "commit";',
@@ -160,10 +174,7 @@ export const githubService = {
             const title = p.title || `PR #${prNumber}`;
             const date = p.created_at || new Date().toISOString();
 
-            const matchedUser = queryOne(
-              'SELECT id FROM users WHERE LOWER(github_username) = LOWER(?) OR LOWER(name) LIKE LOWER(?);',
-              [authorLogin, `%${authorLogin}%`]
-            );
+            const matchedUser = matchProjectTeamMember(projectId, authorLogin);
 
             const existingActivity = queryOne(
               'SELECT id FROM github_activities WHERE repository_id = ? AND pr_number = ? AND activity_type = "pull_request";',
@@ -212,6 +223,14 @@ export const githubService = {
       const issuesUrl = `https://api.github.com/repos/${repo.owner}/${repo.repo_name}/issues?state=all&per_page=15`;
       const issuesRes = await fetch(issuesUrl, { headers });
 
+      // If all GitHub API endpoints failed (e.g. 404 repo not found, 401/403 rate limit or bad token)
+      if (!commitRes.ok && !pullsRes.ok && !issuesRes.ok) {
+        const statusMsg = commitRes.status === 404
+          ? `Repository ${repo.owner}/${repo.repo_name} not found on GitHub (404).`
+          : `GitHub API request failed with status ${commitRes.status}.`;
+        throw new Error(statusMsg);
+      }
+
       if (issuesRes.ok) {
         const issues = await issuesRes.json();
         if (Array.isArray(issues)) {
@@ -224,10 +243,7 @@ export const githubService = {
             const title = iss.title || `Issue #${issueNumber}`;
             const date = iss.created_at || new Date().toISOString();
 
-            const matchedUser = queryOne(
-              'SELECT id FROM users WHERE LOWER(github_username) = LOWER(?) OR LOWER(name) LIKE LOWER(?);',
-              [authorLogin, `%${authorLogin}%`]
-            );
+            const matchedUser = matchProjectTeamMember(projectId, authorLogin);
 
             const existingActivity = queryOne(
               'SELECT id FROM github_activities WHERE repository_id = ? AND pr_number = ? AND activity_type = "issue";',
@@ -326,14 +342,16 @@ export const githubService = {
       }
 
       execute(
-        "UPDATE repositories SET last_synced_at = CURRENT_TIMESTAMP, sync_status = 'synced' WHERE id = ?;",
-        [repo.id]
+        "UPDATE repositories SET last_synced_at = CURRENT_TIMESTAMP, sync_status = 'error', sync_error = ? WHERE id = ?;",
+        [networkError.message || 'GitHub API unavailable', repo.id]
       );
 
       return {
         success: true,
-        message: 'GitHub repository state synchronized.',
-        syncedCount: 1,
+        syncStatus: 'error',
+        syncError: networkError.message || 'GitHub API unavailable',
+        message: 'GitHub API unavailable; repository marked with error status.',
+        syncedCount: 0,
       };
     }
   },
@@ -349,6 +367,7 @@ export const githubService = {
     authorUsername,
     userId,
   }) {
+    if (userId) assertProjectAccess(projectId, userId);
     const repo = queryOne('SELECT id FROM repositories WHERE project_id = ?;', [projectId]);
     const repositoryId = repo ? repo.id : 0;
 
@@ -442,5 +461,18 @@ export const githubService = {
       },
       latestActivity,
     };
+  },
+
+  disconnectRepository(projectId, userId) {
+    assertProjectAccess(projectId, userId);
+    const repo = queryOne('SELECT id FROM repositories WHERE project_id = ?;', [projectId]);
+    if (!repo) {
+      const err = new Error('No repository connected to this project.');
+      err.statusCode = 404;
+      throw err;
+    }
+
+    execute('DELETE FROM repositories WHERE project_id = ?;', [projectId]);
+    return { success: true, message: 'GitHub repository disconnected.' };
   },
 };
