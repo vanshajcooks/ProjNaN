@@ -1072,4 +1072,104 @@ describe('Core Workflow Integration: Classes, Teams, Projects & Tasks', () => {
       .set('Authorization', `Bearer ${studentToken}`);
     assert.strictEqual(delAttempt.status, 403);
   });
+
+  test('GitHub sync reconciles previously unattributed commits after student links github_username', async () => {
+    const clsRes = await request(app)
+      .post('/api/classes')
+      .set('Authorization', `Bearer ${teacherToken}`)
+      .send({ name: 'GitHub Attribution Class' });
+    assert.strictEqual(clsRes.status, 201);
+
+    await request(app)
+      .post('/api/classes/join')
+      .set('Authorization', `Bearer ${studentToken}`)
+      .send({ code: clsRes.body.data.code });
+
+    const tmRes = await request(app)
+      .post('/api/teams')
+      .set('Authorization', `Bearer ${studentToken}`)
+      .send({ name: 'GitHub Attribution Team', classId: clsRes.body.data.id });
+    assert.strictEqual(tmRes.status, 201);
+
+    const pjRes = await request(app)
+      .post('/api/projects')
+      .set('Authorization', `Bearer ${studentToken}`)
+      .send({ name: 'GitHub Reconcile Proj', teamId: tmRes.body.data.id, classId: clsRes.body.data.id });
+    assert.strictEqual(pjRes.status, 201);
+    const ghProjId = pjRes.body.data.id;
+
+    await request(app)
+      .post(`/api/github/${ghProjId}/connect`)
+      .set('Authorization', `Bearer ${studentToken}`)
+      .send({ repoUrl: 'https://github.com/vanshajcooks/sample', defaultBranch: 'main' });
+
+    const originalFetch = global.fetch;
+    global.fetch = async (url) => {
+      if (url.includes('/commits')) {
+        return {
+          ok: true,
+          status: 200,
+          json: async () => [
+            {
+              sha: 'abc1234567890',
+              html_url: 'https://github.com/vanshajcooks/sample/commit/abc1234567890',
+              author: { login: 'vanshajcooks' },
+              commit: { message: 'feat: initial finbud setup', author: { name: 'Vanshaj', date: new Date().toISOString() } },
+            },
+          ],
+        };
+      }
+      if (url.includes('/issues')) {
+        return {
+          ok: true,
+          status: 200,
+          json: async () => [
+            {
+              number: 7,
+              title: 'Setup ledger table',
+              body: 'Schema work',
+              user: { login: 'vanshajcooks' },
+              created_at: new Date().toISOString(),
+            },
+          ],
+        };
+      }
+      return { ok: true, status: 200, json: async () => [] };
+    };
+
+    try {
+      // 1. Sync before student links github_username -> stored unattributed, sync_status = synced
+      const sync1 = await request(app)
+        .post(`/api/github/${ghProjId}/sync`)
+        .set('Authorization', `Bearer ${studentToken}`);
+      assert.strictEqual(sync1.status, 200);
+      const status1 = await request(app)
+        .get(`/api/github/${ghProjId}/status`)
+        .set('Authorization', `Bearer ${studentToken}`);
+      assert.strictEqual(status1.body.data.repository.sync_status, 'synced');
+
+      const meBefore = await request(app).get('/api/auth/me').set('Authorization', `Bearer ${studentToken}`);
+      const xpBefore = meBefore.body.data.xp;
+
+      // 2. Student links github_username = 'vanshajcooks' and re-syncs -> retroactive +15 (commit) +10 (issue) = +25 XP
+      await request(app)
+        .put('/api/auth/profile')
+        .set('Authorization', `Bearer ${studentToken}`)
+        .send({ github_username: 'vanshajcooks' });
+
+      const sync2 = await request(app)
+        .post(`/api/github/${ghProjId}/sync`)
+        .set('Authorization', `Bearer ${studentToken}`);
+      assert.strictEqual(sync2.status, 200);
+      const status2 = await request(app)
+        .get(`/api/github/${ghProjId}/status`)
+        .set('Authorization', `Bearer ${studentToken}`);
+      assert.strictEqual(status2.body.data.repository.sync_status, 'synced');
+
+      const meAfter = await request(app).get('/api/auth/me').set('Authorization', `Bearer ${studentToken}`);
+      assert.strictEqual(meAfter.body.data.xp, xpBefore + 25);
+    } finally {
+      global.fetch = originalFetch;
+    }
+  });
 });

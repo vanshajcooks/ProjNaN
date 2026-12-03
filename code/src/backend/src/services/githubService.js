@@ -36,7 +36,7 @@ const ACTIVITY_XP_MAP = {
 
 function reconcileUnattributedActivities(repositoryId, projectId) {
   const unattributed = queryAll(
-    `SELECT id, activity_type, title, commit_hash, pr_number, issue_number, branch, author_username
+    `SELECT id, activity_type, title, commit_hash, pr_number, branch, author_username
      FROM github_activities
      WHERE repository_id = ? AND user_id IS NULL;`,
     [repositoryId]
@@ -53,7 +53,7 @@ function reconcileUnattributedActivities(repositoryId, projectId) {
     let externalId = null;
     if (act.activity_type === 'commit' && act.commit_hash) externalId = `commit:${act.commit_hash}`;
     else if (act.activity_type === 'pull_request' && act.pr_number) externalId = `pr:${repositoryId}:${act.pr_number}`;
-    else if (act.activity_type === 'issue' && act.issue_number) externalId = `issue:${repositoryId}:${act.issue_number}`;
+    else if (act.activity_type === 'issue' && act.pr_number) externalId = `issue:${repositoryId}:${act.pr_number}`;
     if (!externalId) continue;
 
     progressService.recordContribution({
