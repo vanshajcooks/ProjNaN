@@ -184,10 +184,7 @@ function Arena() {
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: "16px", flexWrap: "wrap" }}>
               <div>
                 <div className="welcome-label">COMPETITIVE CODE SPRINT</div>
-                <h1 style={{ display: "flex", alignItems: "center", gap: "10px" }}>
-                  <span>Weekly Arena</span>
-                  <Zap size={22} color="#f59e0b" />
-                </h1>
+                <h1>Weekly Arena</h1>
                 <p className="welcome-description">
                   Tackle weekly software engineering challenges, submit PR/commit evidence to earn bonus XP, and climb the developer leaderboard.
                 </p>

@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import { Compass, Search } from "lucide-react";
+import { Search } from "lucide-react";
 import Sidebar from "../components/sidebar";
 import Projectcard from "../components/projectcard";
 import { api } from "../api/client";
@@ -55,10 +55,7 @@ function Explore() {
           <section className="welcome-section">
             <div>
               <div className="welcome-label">DISCOVER & COLLABORATE</div>
-              <h1 style={{ display: "flex", alignItems: "center", gap: "10px" }}>
-                <span>Explore Projects</span>
-                <Compass size={22} color="#a78bfa" />
-              </h1>
+              <h1>Explore Projects</h1>
               <p className="welcome-description">
                 Discover active class capstones, open source initiatives, and developer teams.
               </p>

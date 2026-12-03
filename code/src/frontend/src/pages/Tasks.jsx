@@ -3,7 +3,7 @@ import Sidebar from "../components/sidebar";
 import Taskcard from "../components/Taskcard";
 import { useAuth } from "../context/AuthContext";
 import { api } from "../api/client";
-import { CheckSquare, Plus, User, Globe, X } from "lucide-react";
+import { Plus, User, Globe, X } from "lucide-react";
 
 function Tasks() {
   const { user } = useAuth();
@@ -167,9 +167,7 @@ function Tasks() {
           <section className="welcome-section" style={{ marginBottom: "24px" }}>
             <div>
               <div className="welcome-label">TASK MANAGEMENT</div>
-              <h1 style={{ display: "flex", alignItems: "center", gap: "8px" }}>
-                Your Tasks <CheckSquare size={22} color="#a78bfa" />
-              </h1>
+              <h1>Your Tasks</h1>
               <p className="welcome-description">
                 Track your active assignments, daily goals, and submit completion evidence for verification.
               </p>
