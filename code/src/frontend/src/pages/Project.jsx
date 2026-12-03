@@ -4,7 +4,7 @@ import Sidebar from "../components/sidebar";
 import Taskcard from "../components/Taskcard";
 import { useAuth } from "../context/AuthContext";
 import { api } from "../api/client";
-import { MessageSquare, Plus, ArrowRight, RefreshCw, ExternalLink, Zap, TrendingUp, X, Star, Trash2 } from "lucide-react";
+import { MessageSquare, Plus, ArrowRight, RefreshCw, ExternalLink, Zap, TrendingUp, X, Star, Trash2, Check } from "lucide-react";
 
 function Project() {
   const { user } = useAuth();
@@ -185,6 +185,25 @@ function Project() {
       loadProjectData();
     } catch (err) {
       alert(err.message || "Failed to add milestone.");
+    }
+  };
+
+  const handleCompleteMilestone = async (milestone) => {
+    try {
+      await api.projects.updateMilestone(id, milestone.id, { status: "completed" });
+      loadProjectData();
+    } catch (err) {
+      alert(err.message || "Failed to complete milestone.");
+    }
+  };
+
+  const handleDeleteMilestone = async (milestone) => {
+    if (!window.confirm(`Delete milestone "${milestone.title}"?`)) return;
+    try {
+      await api.projects.deleteMilestone(id, milestone.id);
+      loadProjectData();
+    } catch (err) {
+      alert(err.message || "Failed to delete milestone.");
     }
   };
 
@@ -545,6 +564,29 @@ function Project() {
                         >
                           {m.status?.toUpperCase()}
                         </span>
+                        {user?.role === "teacher" && m.status !== "completed" && (
+                          <button
+                            type="button"
+                            onClick={() => handleCompleteMilestone(m)}
+                            className="primary-button"
+                            style={{ padding: "4px 8px", fontSize: "9px", background: "#16a34a", display: "inline-flex", alignItems: "center", gap: "4px" }}
+                            title="Mark milestone completed and award XP"
+                          >
+                            <Check size={11} />
+                            <span>Complete</span>
+                          </button>
+                        )}
+                        {(user?.role === "teacher" || Number(project?.team_leader_id) === Number(user?.id)) && (
+                          <button
+                            type="button"
+                            onClick={() => handleDeleteMilestone(m)}
+                            className="secondary-button"
+                            style={{ padding: "4px 7px", fontSize: "9px", color: "#f87171", display: "inline-flex", alignItems: "center" }}
+                            title="Delete milestone"
+                          >
+                            <Trash2 size={11} />
+                          </button>
+                        )}
                       </div>
                     </div>
                   ))
