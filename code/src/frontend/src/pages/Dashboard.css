@@ -1235,8 +1235,9 @@
 .auth-box input:not([type="checkbox"]):not([type="radio"]):focus,
 .auth-box select:focus,
 .auth-box textarea:focus {
-  border-color: var(--text-primary);
-  background: #ffffff;
+  border-color: var(--pillar-pink);
+  background: var(--bg-surface);
+  color: var(--text-primary);
 }
 
 /* ========================================================

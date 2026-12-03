@@ -1,5 +1,12 @@
 const API_BASE = '/api';
 
+function toQueryString(params = {}) {
+  const clean = Object.fromEntries(
+    Object.entries(params).filter(([, v]) => v !== undefined && v !== null && v !== '')
+  );
+  return new URLSearchParams(clean).toString();
+}
+
 async function request(endpoint, options = {}) {
   const token = localStorage.getItem('projnan_token');
 
@@ -148,7 +155,7 @@ export const api = {
 
   projects: {
     getAll: (params = {}) => {
-      const qs = new URLSearchParams(params).toString();
+      const qs = toQueryString(params);
       return request(`/projects${qs ? `?${qs}` : ''}`);
     },
     getMy: () => request('/projects/my'),
@@ -185,11 +192,11 @@ export const api = {
 
   tasks: {
     getAll: (params = {}) => {
-      const qs = new URLSearchParams(params).toString();
+      const qs = toQueryString(params);
       return request(`/tasks${qs ? `?${qs}` : ''}`);
     },
     getMy: (params = {}) => {
-      const qs = new URLSearchParams(params).toString();
+      const qs = toQueryString(params);
       return request(`/tasks/my${qs ? `?${qs}` : ''}`);
     },
     getById: (id) => request(`/tasks/${id}`),

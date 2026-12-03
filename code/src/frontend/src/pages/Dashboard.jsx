@@ -695,7 +695,7 @@ function Dashboard() {
 
             <div className="project-grid">
               {projects.length > 0 ? (
-                projects.map((project) => {
+                projects.slice(0, 4).map((project) => {
                   const initials = project.name
                     .split(" ")
                     .map((w) => w[0])
