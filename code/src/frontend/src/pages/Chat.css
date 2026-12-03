@@ -72,6 +72,21 @@
   font-size: 10px;
 }
 
+.chat-sidebar-header .navbar-logo span {
+  display: inline;
+  margin-top: 0;
+  color: var(--pillar-pink);
+  font-family: inherit;
+  font-size: inherit;
+}
+
+.chat-sidebar-header button span {
+  display: inline;
+  margin-top: 0;
+  color: inherit;
+  font-size: inherit;
+}
+
 /* ========================================================
    PROJECT SECTION
    ======================================================== */

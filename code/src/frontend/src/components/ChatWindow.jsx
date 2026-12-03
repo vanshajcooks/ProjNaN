@@ -304,15 +304,12 @@ function ChatWindow() {
       <aside className="chat-sidebar">
         <div className="chat-sidebar-header" style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
           <div
-            style={{ display: "flex", alignItems: "center", gap: "10px", cursor: "pointer" }}
+            className="navbar-logo"
+            style={{ cursor: "pointer", fontSize: "20px" }}
             onClick={() => navigate("/dashboard")}
             title="Go to Dashboard"
           >
-            <div className="project-logo">PN</div>
-            <div>
-              <h2>ProjNaN</h2>
-              <span>Workspace</span>
-            </div>
+            PROJ<span>NaN.</span>
           </div>
           <button
             onClick={() => navigate("/dashboard")}
