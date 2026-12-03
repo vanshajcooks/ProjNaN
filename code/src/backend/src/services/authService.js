@@ -3,6 +3,8 @@ import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 import { config } from '../config/env.js';
 import { execute, queryAll, queryOne, transaction } from '../config/database.js';
+import { hashToken } from '../utils/cryptoUtils.js';
+import { emailService } from '../utils/emailService.js';
 
 function validatePasswordComplexity(password) {
   const hasMinLen = password && password.length >= 8;
@@ -33,6 +35,7 @@ function generateToken(user) {
       userId: user.id,
       email: user.email,
       role: user.role,
+      jti: crypto.randomUUID(),
     },
     config.jwtSecret,
     { expiresIn: config.jwtExpiresIn }
@@ -127,11 +130,12 @@ export const authService = {
       );
 
       const token = generateToken(newUser);
+      emailService.sendVerificationEmail(normalizedEmail, verificationToken);
 
       return {
         user: newUser,
         token,
-        verificationToken,
+        ...(config.nodeEnv !== 'production' ? { verificationToken } : {}),
       };
     });
   },
@@ -236,11 +240,12 @@ export const authService = {
 
     const verificationToken = crypto.randomBytes(32).toString('hex');
     execute('UPDATE users SET verification_token = ? WHERE id = ?;', [verificationToken, userId]);
+    emailService.sendVerificationEmail(user.email, verificationToken);
 
     return {
       success: true,
       message: 'Verification link sent to your email address.',
-      verificationToken,
+      ...(config.nodeEnv !== 'production' ? { verificationToken } : {}),
     };
   },
 
@@ -269,11 +274,12 @@ export const authService = {
       'UPDATE users SET reset_password_token = ?, reset_password_expires = ? WHERE id = ?;',
       [resetToken, expires, user.id]
     );
+    emailService.sendPasswordResetEmail(user.email, resetToken);
 
     return {
       success: true,
       message: 'If an account exists with this email, password reset instructions have been sent.',
-      resetToken, // included for dev workflow
+      ...(config.nodeEnv !== 'production' ? { resetToken } : {}),
     };
   },
 
@@ -427,5 +433,24 @@ export const authService = {
     params.push(lim);
 
     return queryAll(sql, params);
+  },
+
+  revokeToken(token) {
+    if (!token) return;
+    const tokenHash = hashToken(token);
+    let expiresAt = null;
+    try {
+      const decoded = jwt.decode(token);
+      if (decoded?.exp) {
+        expiresAt = new Date(decoded.exp * 1000).toISOString();
+      }
+    } catch {
+      expiresAt = null;
+    }
+
+    execute(
+      'INSERT OR IGNORE INTO revoked_tokens (token_hash, expires_at) VALUES (?, ?);',
+      [tokenHash, expiresAt]
+    );
   },
 };

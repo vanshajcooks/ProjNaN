@@ -3,6 +3,8 @@ import assert from 'node:assert';
 import request from 'supertest';
 import { app } from '../src/app.js';
 import { runMigrations } from '../src/db/migrate.js';
+import { encryptSecret, decryptSecret, verifyHmacSignature } from '../src/utils/cryptoUtils.js';
+import crypto from 'crypto';
 
 describe('Core Workflow Integration: Classes, Teams, Projects & Tasks', () => {
   before(() => {
@@ -896,5 +898,65 @@ describe('Core Workflow Integration: Classes, Teams, Projects & Tasks', () => {
     assert.ok(items.some((n) => n.type === 'overdue' && n.message.includes('Overdue Task Item')));
     assert.ok(items.some((n) => n.type === 'milestone' && n.title === 'Milestone Completed'));
     assert.ok(items.some((n) => n.type === 'milestone' && n.title === 'Milestone Due Soon'));
+  });
+
+  // 14. Phase 6: Crypto PAT Encryption, GitHub Webhook & Pagination
+  test('Phase 6: PAT encryption round-trip, GitHub webhook ingestion, and pagination', async () => {
+    // 1. Encryption round-trip
+    const encrypted = encryptSecret('ghp_super_secret_token');
+    assert.ok(encrypted.startsWith('enc:'));
+    assert.strictEqual(decryptSecret(encrypted), 'ghp_super_secret_token');
+
+    // 2. HMAC signature helper
+    const bodyStr = JSON.stringify({ hello: 'world' });
+    const sig = 'sha256=' + crypto.createHmac('sha256', 'mysecret').update(bodyStr).digest('hex');
+    assert.strictEqual(verifyHmacSignature(Buffer.from(bodyStr), sig, 'mysecret'), true);
+    assert.strictEqual(verifyHmacSignature(Buffer.from(bodyStr), 'sha256=bad', 'mysecret'), false);
+
+    // 3. GitHub Webhook push event ingests commit into linked project 1
+    const connRes = await request(app)
+      .post('/api/github/1/connect')
+      .set('Authorization', `Bearer ${teacherToken}`)
+      .send({ repoUrl: 'https://github.com/projnan/webhook-demo', accessToken: 'ghp_demo_123' });
+    assert.strictEqual(connRes.status, 200);
+
+    const uniqueSha = `abcdef1${Date.now().toString().slice(-4)}`;
+    const webhookRes = await request(app)
+      .post('/api/github/webhook')
+      .set('x-github-event', 'push')
+      .send({
+        ref: 'refs/heads/main',
+        repository: { full_name: 'projnan/webhook-demo' },
+        commits: [
+          {
+            id: uniqueSha,
+            message: 'feat(webhook): real-time commit ingestion',
+            author: { username: 'aryanthakkar' },
+            url: `https://github.com/projnan/webhook-demo/commit/${uniqueSha}`,
+            timestamp: new Date().toISOString(),
+          },
+        ],
+      });
+    assert.strictEqual(webhookRes.status, 200);
+    assert.strictEqual(webhookRes.body.processed, true);
+    assert.strictEqual(webhookRes.body.ingested, 1);
+
+    // 4. Pagination on /api/projects and /api/tasks
+    const projPageRes = await request(app)
+      .get('/api/projects?page=1&limit=2')
+      .set('Authorization', `Bearer ${studentToken}`);
+    assert.strictEqual(projPageRes.status, 200);
+    assert.ok(Array.isArray(projPageRes.body.data));
+    assert.ok(projPageRes.body.data.length <= 2);
+    assert.ok(projPageRes.body.pagination);
+    assert.strictEqual(projPageRes.body.pagination.page, 1);
+    assert.strictEqual(projPageRes.body.pagination.limit, 2);
+
+    const taskPageRes = await request(app)
+      .get('/api/tasks?page=1&limit=3')
+      .set('Authorization', `Bearer ${studentToken}`);
+    assert.strictEqual(taskPageRes.status, 200);
+    assert.ok(taskPageRes.body.pagination);
+    assert.strictEqual(taskPageRes.body.pagination.limit, 3);
   });
 });

@@ -301,4 +301,30 @@ describe('Authentication & RBAC API Endpoints', () => {
     assert.ok(Array.isArray(res.body.data));
     assert.ok(res.body.data.some((u) => u.username === 'aryan'));
   });
+
+  test('POST /api/auth/logout revokes the active JWT token', async () => {
+    const loginRes = await request(app)
+      .post('/api/auth/login')
+      .send({ email: 'aryan@example.com', password: 'Password123!' });
+    assert.strictEqual(loginRes.status, 200);
+    const freshToken = loginRes.body.data.token;
+
+    // Works before logout
+    const meBefore = await request(app)
+      .get('/api/auth/me')
+      .set('Authorization', `Bearer ${freshToken}`);
+    assert.strictEqual(meBefore.status, 200);
+
+    // Logout revokes token
+    const logoutRes = await request(app)
+      .post('/api/auth/logout')
+      .set('Authorization', `Bearer ${freshToken}`);
+    assert.strictEqual(logoutRes.status, 200);
+
+    // Reusing revoked token returns 401
+    const meAfter = await request(app)
+      .get('/api/auth/me')
+      .set('Authorization', `Bearer ${freshToken}`);
+    assert.strictEqual(meAfter.status, 401);
+  });
 });

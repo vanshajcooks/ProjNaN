@@ -4,6 +4,9 @@ import { authenticate } from '../middleware/auth.js';
 
 const router = Router();
 
+// Public webhook endpoint (verified via X-Hub-Signature-256 when GITHUB_WEBHOOK_SECRET is set)
+router.post('/webhook', githubController.handleWebhook);
+
 router.use(authenticate);
 
 router.post('/:projectId/connect', githubController.connectRepository);

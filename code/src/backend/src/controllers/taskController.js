@@ -20,8 +20,8 @@ export const taskController = {
 
   getTasks(req, res, next) {
     try {
-      const { projectId, assignedToId, status, taskType, priority, milestoneId, allAccessible } = req.query;
-      const tasks = taskService.getTasks({
+      const { projectId, assignedToId, status, taskType, priority, milestoneId, allAccessible, page, limit } = req.query;
+      const all = taskService.getTasks({
         projectId: projectId ? parseInt(projectId, 10) : undefined,
         assignedToId: assignedToId ? parseInt(assignedToId, 10) : undefined,
         milestoneId: milestoneId ? parseInt(milestoneId, 10) : undefined,
@@ -31,9 +31,26 @@ export const taskController = {
         priority,
       });
 
+      if (page || limit) {
+        const p = Math.max(1, parseInt(page, 10) || 1);
+        const l = Math.min(100, Math.max(1, parseInt(limit, 10) || 20));
+        const total = all.length;
+        const start = (p - 1) * l;
+        return res.status(200).json({
+          success: true,
+          data: all.slice(start, start + l),
+          pagination: {
+            page: p,
+            limit: l,
+            total,
+            totalPages: Math.ceil(total / l),
+          },
+        });
+      }
+
       res.status(200).json({
         success: true,
-        data: tasks,
+        data: all,
       });
     } catch (error) {
       next(error);

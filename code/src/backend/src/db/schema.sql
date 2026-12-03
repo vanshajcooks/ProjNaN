@@ -286,3 +286,9 @@ CREATE TABLE IF NOT EXISTS user_challenges (
   UNIQUE(user_id, challenge_id)
 );
 
+CREATE TABLE IF NOT EXISTS revoked_tokens (
+  token_hash TEXT PRIMARY KEY,
+  expires_at DATETIME,
+  revoked_at DATETIME DEFAULT CURRENT_TIMESTAMP
+);
+

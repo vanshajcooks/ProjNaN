@@ -20,4 +20,17 @@ export const config = {
   jwtExpiresIn: process.env.JWT_EXPIRES_IN || '7d',
   databasePath: process.env.DATABASE_PATH || './data/projnan.sqlite',
   githubDefaultToken: process.env.GITHUB_DEFAULT_TOKEN || '',
+  githubWebhookSecret: process.env.GITHUB_WEBHOOK_SECRET || '',
+  encryptionKey: process.env.ENCRYPTION_KEY || '',
+  corsOrigins: process.env.CORS_ORIGINS
+    ? process.env.CORS_ORIGINS.split(',').map((o) => o.trim()).filter(Boolean)
+    : '*',
+  appUrl: process.env.APP_URL || 'http://localhost:5173',
+  smtp: {
+    host: process.env.SMTP_HOST || '',
+    port: parseInt(process.env.SMTP_PORT || '587', 10),
+    user: process.env.SMTP_USER || '',
+    pass: process.env.SMTP_PASS || '',
+    from: process.env.SMTP_FROM || 'no-reply@projnan.edu',
+  },
 };

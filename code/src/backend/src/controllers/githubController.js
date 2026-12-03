@@ -1,14 +1,17 @@
 import { githubService } from '../services/githubService.js';
+import { config } from '../config/env.js';
+import { verifyHmacSignature } from '../utils/cryptoUtils.js';
 
 export const githubController = {
   connectRepository(req, res, next) {
     try {
       const projectId = parseInt(req.params.projectId, 10);
-      const { repoUrl, defaultBranch } = req.body;
+      const { repoUrl, defaultBranch, accessToken } = req.body;
       const repo = githubService.connectRepository({
         projectId,
         repoUrl,
         defaultBranch,
+        accessToken,
         userId: req.user.id,
       });
 
@@ -137,6 +140,34 @@ export const githubController = {
       const projectId = parseInt(req.params.projectId, 10);
       const result = githubService.disconnectRepository(projectId, req.user.id);
       res.status(200).json(result);
+    } catch (error) {
+      next(error);
+    }
+  },
+
+  handleWebhook(req, res, next) {
+    try {
+      if (config.githubWebhookSecret) {
+        const signature = req.headers['x-hub-signature-256'];
+        const raw = req.rawBody || Buffer.from(JSON.stringify(req.body || {}));
+        if (!verifyHmacSignature(raw, signature, config.githubWebhookSecret)) {
+          return res.status(401).json({
+            success: false,
+            message: 'Invalid webhook signature.',
+          });
+        }
+      }
+
+      const event = req.headers['x-github-event'] || 'ping';
+      if (event === 'ping') {
+        return res.status(200).json({ success: true, message: 'pong' });
+      }
+
+      const result = githubService.processWebhook({ event, payload: req.body });
+      res.status(200).json({
+        success: true,
+        ...result,
+      });
     } catch (error) {
       next(error);
     }

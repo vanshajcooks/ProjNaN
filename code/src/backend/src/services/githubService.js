@@ -2,6 +2,7 @@ import { config } from '../config/env.js';
 import { execute, queryAll, queryOne, transaction } from '../config/database.js';
 import { progressService } from './progressService.js';
 import { assertProjectAccess } from '../utils/accessControl.js';
+import { encryptSecret, decryptSecret } from '../utils/cryptoUtils.js';
 
 function parseGitHubUrl(url) {
   if (!url) return null;
@@ -45,6 +46,7 @@ export const githubService = {
 
     const { owner, repoName } = parsed;
     const normalizedUrl = `https://github.com/${owner}/${repoName}`;
+    const encryptedToken = accessToken ? encryptSecret(accessToken.trim()) : null;
 
     execute(
       `INSERT INTO repositories (project_id, repo_url, repo_name, owner, default_branch, access_token, sync_status, last_synced_at)
@@ -57,7 +59,7 @@ export const githubService = {
          access_token = COALESCE(excluded.access_token, repositories.access_token),
          sync_status = 'idle',
          last_synced_at = CURRENT_TIMESTAMP;`,
-      [projectId, normalizedUrl, repoName, owner, defaultBranch, accessToken ? accessToken.trim() : null]
+      [projectId, normalizedUrl, repoName, owner, defaultBranch, encryptedToken]
     );
 
     return this.getRepository(projectId);
@@ -93,7 +95,7 @@ export const githubService = {
 
     execute("UPDATE repositories SET sync_status = 'syncing' WHERE id = ?;", [repo.id]);
 
-    const token = repo.access_token || config.githubDefaultToken;
+    const token = decryptSecret(repo.access_token) || config.githubDefaultToken;
     const headers = {
       'User-Agent': 'ProjNaN-Educational-Platform',
       Accept: 'application/vnd.github.v3+json',
@@ -474,5 +476,158 @@ export const githubService = {
 
     execute('DELETE FROM repositories WHERE project_id = ?;', [projectId]);
     return { success: true, message: 'GitHub repository disconnected.' };
+  },
+
+  processWebhook({ event, payload }) {
+    const fullName = payload?.repository?.full_name;
+    if (!fullName || !fullName.includes('/')) {
+      return { processed: false, message: 'Missing repository metadata in webhook payload.' };
+    }
+
+    const [owner, repoName] = fullName.split('/');
+    const repos = queryAll(
+      'SELECT * FROM repositories WHERE LOWER(owner) = LOWER(?) AND LOWER(repo_name) = LOWER(?);',
+      [owner, repoName]
+    );
+
+    if (repos.length === 0) {
+      return { processed: false, message: `No linked workspace found for ${fullName}.` };
+    }
+
+    let ingested = 0;
+
+    for (const repo of repos) {
+      const projectId = repo.project_id;
+
+      if (event === 'push' && Array.isArray(payload.commits)) {
+        for (const c of payload.commits) {
+          const hash = (c.id || '').substring(0, 7) || 'commit';
+          const authorLogin = c.author?.username || c.author?.name || payload.sender?.login || 'unknown';
+          const message = (c.message || 'Commit update').split('\n')[0];
+          const date = c.timestamp || new Date().toISOString();
+
+          const existing = queryOne(
+            "SELECT id FROM github_activities WHERE repository_id = ? AND commit_hash = ? AND activity_type = 'commit';",
+            [repo.id, hash]
+          );
+          if (existing) continue;
+
+          const matchedUser = matchProjectTeamMember(projectId, authorLogin);
+          execute(
+            `INSERT INTO github_activities (
+              repository_id, project_id, user_id, activity_type, title, description,
+              commit_hash, branch, author_username, url, timestamp
+            ) VALUES (?, ?, ?, 'commit', ?, ?, ?, ?, ?, ?, ?);`,
+            [
+              repo.id,
+              projectId,
+              matchedUser?.id || null,
+              message,
+              c.message || '',
+              hash,
+              (payload.ref || '').replace('refs/heads/', '') || repo.default_branch,
+              authorLogin,
+              c.url || '',
+              date,
+            ]
+          );
+          ingested++;
+
+          if (matchedUser?.id) {
+            progressService.recordContribution({
+              userId: matchedUser.id,
+              projectId,
+              activityType: 'github_commit',
+              points: 15,
+              xp: 15,
+              description: `Git commit: ${message.substring(0, 100)}`,
+              externalId: `commit:${hash}`,
+              metadata: { commit_hash: hash, author: authorLogin, source: 'webhook' },
+            });
+          }
+        }
+      } else if (event === 'pull_request' && payload.pull_request) {
+        const p = payload.pull_request;
+        const prNumber = p.number;
+        const authorLogin = p.user?.login || payload.sender?.login || 'unknown';
+        const title = p.title || `PR #${prNumber}`;
+        const existing = queryOne(
+          "SELECT id FROM github_activities WHERE repository_id = ? AND pr_number = ? AND activity_type = 'pull_request';",
+          [repo.id, prNumber]
+        );
+        if (!existing) {
+          const matchedUser = matchProjectTeamMember(projectId, authorLogin);
+          execute(
+            `INSERT INTO github_activities (
+              repository_id, project_id, user_id, activity_type, title, description,
+              pr_number, branch, author_username, url, timestamp
+            ) VALUES (?, ?, ?, 'pull_request', ?, ?, ?, ?, ?, ?, ?);`,
+            [
+              repo.id,
+              projectId,
+              matchedUser?.id || null,
+              title,
+              p.body || '',
+              prNumber,
+              p.head?.ref || repo.default_branch,
+              authorLogin,
+              p.html_url || '',
+              p.created_at || new Date().toISOString(),
+            ]
+          );
+          ingested++;
+
+          if (matchedUser?.id) {
+            progressService.recordContribution({
+              userId: matchedUser.id,
+              projectId,
+              activityType: 'github_pr',
+              points: 25,
+              xp: 25,
+              description: `GitHub PR #${prNumber}: ${title.substring(0, 80)}`,
+              externalId: `pr:${repo.id}:${prNumber}`,
+              metadata: { pr_number: prNumber, author: authorLogin, source: 'webhook' },
+            });
+          }
+        }
+      } else if (event === 'issues' && payload.issue) {
+        const iss = payload.issue;
+        const issueNumber = iss.number;
+        const authorLogin = iss.user?.login || payload.sender?.login || 'unknown';
+        const title = iss.title || `Issue #${issueNumber}`;
+        const existing = queryOne(
+          "SELECT id FROM github_activities WHERE repository_id = ? AND pr_number = ? AND activity_type = 'issue';",
+          [repo.id, issueNumber]
+        );
+        if (!existing) {
+          const matchedUser = matchProjectTeamMember(projectId, authorLogin);
+          execute(
+            `INSERT INTO github_activities (
+              repository_id, project_id, user_id, activity_type, title, description,
+              pr_number, branch, author_username, url, timestamp
+            ) VALUES (?, ?, ?, 'issue', ?, ?, ?, ?, ?, ?, ?);`,
+            [
+              repo.id,
+              projectId,
+              matchedUser?.id || null,
+              title,
+              iss.body || '',
+              issueNumber,
+              repo.default_branch,
+              authorLogin,
+              iss.html_url || '',
+              iss.created_at || new Date().toISOString(),
+            ]
+          );
+          ingested++;
+        }
+      }
+
+      execute("UPDATE repositories SET last_synced_at = CURRENT_TIMESTAMP, sync_status = 'synced' WHERE id = ?;", [
+        repo.id,
+      ]);
+    }
+
+    return { processed: true, event, ingested };
   },
 };

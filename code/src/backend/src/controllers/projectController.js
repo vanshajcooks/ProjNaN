@@ -27,16 +27,33 @@ export const projectController = {
 
   getAllProjects(req, res, next) {
     try {
-      const { classId, search, status } = req.query;
-      const projects = projectService.getAllProjects({
+      const { classId, search, status, page, limit } = req.query;
+      const all = projectService.getAllProjects({
         classId: classId ? parseInt(classId, 10) : undefined,
         search,
         status,
       });
 
+      if (page || limit) {
+        const p = Math.max(1, parseInt(page, 10) || 1);
+        const l = Math.min(100, Math.max(1, parseInt(limit, 10) || 20));
+        const total = all.length;
+        const start = (p - 1) * l;
+        return res.status(200).json({
+          success: true,
+          data: all.slice(start, start + l),
+          pagination: {
+            page: p,
+            limit: l,
+            total,
+            totalPages: Math.ceil(total / l),
+          },
+        });
+      }
+
       res.status(200).json({
         success: true,
-        data: projects,
+        data: all,
       });
     } catch (error) {
       next(error);

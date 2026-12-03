@@ -51,6 +51,9 @@ export const authController = {
   },
 
   logout(req, res) {
+    if (req.token) {
+      authService.revokeToken(req.token);
+    }
     res.status(200).json({
       success: true,
       message: 'Logged out successfully.',
