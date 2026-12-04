@@ -1,0 +1,18 @@
+digraph G {
+graph [fontname="DejaVu Sans", bgcolor=white, dpi=200, pad=0.25, fontsize=12];
+node [fontname="DejaVu Sans", fontsize=11, style=filled, fillcolor="#F3F4F6", color="#1F2937", fontcolor=black];
+edge [fontname="DejaVu Sans", fontsize=10, color="#1F2937", fontcolor=black];
+
+splines=true;
+S [shape=box, label=<<U>:Student</U>>, fillcolor=white, pos="57.6,144.0", fontsize=12];
+CC [shape=box, label=<<U>:ClassController</U>>, fillcolor=white, pos="280.8,273.59999999999997", fontsize=12];
+D [shape=box, label=<<U>:Database</U>>, fillcolor=white, pos="532.8000000000001,273.59999999999997", fontsize=12];
+TC [shape=box, label=<<U>:TeamController</U>>, fillcolor=white, pos="280.8,28.8", fontsize=12];
+TS [shape=box, label=<<U>:TeamService</U>>, fillcolor=white, pos="532.8000000000001,28.8", fontsize=12];
+S -> CC [label="1: POST /api/classes/join\n(code)", arrowhead=open, fontsize=10];
+CC -> D [label="2: insertClassMember\n(classId, userId)", arrowhead=open, fontsize=10];
+S -> TC [label="3: POST\n/api/teams/:id/join", arrowhead=open, fontsize=10];
+TC -> TS [label="4: joinTeam\n(teamId, userId)", arrowhead=open, fontsize=10];
+TS -> D [label="5: verifyClassEnrollment()\ninsertTeamMember()", arrowhead=open, fontsize=10];
+
+}

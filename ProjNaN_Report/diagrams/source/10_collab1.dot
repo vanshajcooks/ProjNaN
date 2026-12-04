@@ -1,0 +1,20 @@
+digraph G {
+graph [fontname="DejaVu Sans", bgcolor=white, dpi=200, pad=0.25, fontsize=12];
+node [fontname="DejaVu Sans", fontsize=11, style=filled, fillcolor="#F3F4F6", color="#1F2937", fontcolor=black];
+edge [fontname="DejaVu Sans", fontsize=10, color="#1F2937", fontcolor=black];
+
+splines=true;
+T [shape=box, label=<<U>:Teacher</U>>, fillcolor=white, pos="57.6,230.4", fontsize=12];
+C [shape=box, label=<<U>:TaskController</U>>, fillcolor=white, pos="280.8,230.4", fontsize=12];
+R [shape=box, label=<<U>:RBACMiddleware</U>>, fillcolor=white, pos="280.8,388.8", fontsize=12];
+S [shape=box, label=<<U>:TaskService</U>>, fillcolor=white, pos="518.4,230.4", fontsize=12];
+Pg [shape=box, label=<<U>:ProgressService</U>>, fillcolor=white, pos="280.8,43.199999999999996", fontsize=12];
+D [shape=box, label=<<U>:Database</U>>, fillcolor=white, pos="518.4,43.199999999999996", fontsize=12];
+T -> C [label="1: POST\n/api/tasks/:id/verify", arrowhead=open, fontsize=10];
+C -> R [label="2: authorizeRoles('teacher')", arrowhead=open, fontsize=10];
+C -> S [label="3: confirmVerification\n(taskId, approved, teacherId)", arrowhead=open, fontsize=10];
+S -> D [label="4: updateTaskStatus\nAndVerification()", arrowhead=open, fontsize=10];
+S -> Pg [label="5: recordContribution\n(userId, projectId, xp)", arrowhead=open, fontsize=10];
+Pg -> D [label="6: updateUserXpAndRank()", arrowhead=open, fontsize=10];
+
+}

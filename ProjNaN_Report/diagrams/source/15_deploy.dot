@@ -1,0 +1,17 @@
+digraph G {
+graph [fontname="DejaVu Sans", bgcolor=white, dpi=200, pad=0.25, fontsize=12];
+node [fontname="DejaVu Sans", fontsize=11, style=filled, fillcolor="#F3F4F6", color="#1F2937", fontcolor=black];
+edge [fontname="DejaVu Sans", fontsize=10, color="#1F2937", fontcolor=black];
+
+rankdir=TB; nodesep=0.9; ranksep=1.2;
+node [shape=box3d, fillcolor="#F3F4F6"];
+B [label="<<device>>\nUser Browser\n\nReact 19 SPA"];
+V [label="<<cloud>>\nVercel Edge / Static Host\n\nserves code/src/frontend/dist\nSPA rewrite via vercel.json"];
+N [label="<<server>>\nNode.js 22+ Application Host\n\nExpress API, /ws/chat, trust proxy\npersistent disk /data/projnan.sqlite"];
+G [label="<<external>>\nGitHub Cloud\n\nREST API v3\nHMAC-SHA256 webhooks"];
+B -> V [label="HTTPS (static assets)", dir=both];
+B -> N [label="HTTPS / SSE / WSS", dir=both];
+N -> G [label="REST sync requests", dir=both];
+G -> N [label="POST /api/github/webhook", style=dashed];
+
+}

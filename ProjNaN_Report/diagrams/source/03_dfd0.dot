@@ -1,0 +1,19 @@
+digraph G {
+graph [fontname="DejaVu Sans", bgcolor=white, dpi=200, pad=0.25, fontsize=12];
+node [fontname="DejaVu Sans", fontsize=11, style=filled, fillcolor="#F3F4F6", color="#1F2937", fontcolor=black];
+edge [fontname="DejaVu Sans", fontsize=10, color="#1F2937", fontcolor=black];
+
+rankdir=LR; nodesep=0.7; ranksep=1.5;
+S [label="Student", shape=box, fillcolor=white, penwidth=2];
+T [label="Teacher", shape=box, fillcolor=white, penwidth=2];
+G [label="GitHub Cloud", shape=box, fillcolor=white, penwidth=2];
+P [label="0.0\nProjNaN\nCollaborative\nPlatform", shape=circle, fillcolor="#F3F4F6", fontsize=12, width=1.9];
+S -> P [label="Registration / auth,\nclass code, team join,\nevidence, chat messages"];
+P -> S [label="Project workspace,\nconfidence score, verified\nXP and ranks, notifications"];
+T -> P [label="Class / team setup,\ntask and milestone definitions,\nverification decisions, reviews"];
+P -> T [label="Class rosters,\nverification queue,\ncontribution analytics"];
+G -> P [label="Commits, pull requests,\nissues, push webhooks"];
+P -> G [label="REST API sync\nrequests (with PAT)"];
+{rank=same; S; T}
+
+}

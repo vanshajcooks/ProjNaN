@@ -1,0 +1,20 @@
+digraph G {
+graph [fontname="DejaVu Sans", bgcolor=white, dpi=200, pad=0.25, fontsize=12];
+node [fontname="DejaVu Sans", fontsize=11, style=filled, fillcolor="#F3F4F6", color="#1F2937", fontcolor=black];
+edge [fontname="DejaVu Sans", fontsize=10, color="#1F2937", fontcolor=black];
+
+rankdir=TB; nodesep=0.3; ranksep=0.9; compound=true;
+node [shape=component, fillcolor=white];
+subgraph cluster_c { label="Client: React 19 + Vite SPA"; labeljust=l; bgcolor="#F9FAFB"; style=solid;
+ Pages [label="Pages\n(Dashboard, Project, Tasks,\nArena, Profile, Chat)"]; Auth [label="AuthContext"]; Api [label="API Client\n(client.js)"]; Sse [label="SSE Stream Client"]; }
+subgraph cluster_s { label="Server: Express.js on Node 22"; labeljust=l; bgcolor="#F9FAFB"; style=solid;
+ Mw [label="Security Middleware\n(JWT, RBAC, IDOR guard,\nrate limiter, XSS sanitizer)"];
+ Svc [label="Domain Services\n(Auth, Class, Team, Project, Task,\nGitHub, Progress, Chat, Gamification)"];
+ Ws [label="WebSocket Server\n(/ws/chat)"]; }
+subgraph cluster_p { label="Persistence"; labeljust=l; bgcolor="#F9FAFB"; Db [shape=cylinder, label="node:sqlite\n(WAL mode, 20 tables)"]; }
+subgraph cluster_x { label="External"; labeljust=l; bgcolor="#F9FAFB"; Gh [label="GitHub REST API v3\n& Push Webhooks"]; }
+Pages -> Auth; Pages -> Api; Pages -> Sse;
+Api -> Mw [label="HTTPS REST + JWT"]; Sse -> Mw [label="SSE"]; Sse -> Ws [label="WSS"];
+Mw -> Svc; Ws -> Svc; Svc -> Db [label="SQL"]; Svc -> Gh [label="REST sync", dir=both]; Gh -> Mw [label="HMAC-SHA256\nwebhooks", style=dashed];
+
+}

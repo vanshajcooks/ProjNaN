@@ -49,7 +49,6 @@
 %% clarity. Footer empty to maximize text area.
 %% Header rule (0.5pt) provides visual separation.
 \RequirePackage{fancyhdr}
-\setlength{\headheight}{14.5pt}
 \pagestyle{fancy}
 \fancyhf{}
 \fancyhead[LE]{\thepage \quad \@tpHeader}
@@ -97,6 +96,9 @@
   UCS 503 Software Engineering Project Report%
 }
 
+%% Optional logo shown at the top of the title page (skipped if file missing)
+\newcommand{\@tpLogo}{logos/logo.png}
+
 %% Main project title
 \newcommand{\@tpTitle}{Proposal to Final}
 
@@ -138,13 +140,14 @@
 %% Call these in preamble to customize title page.
 %% Example: \TitlePageHeader{CS 504 Lab}
 
-%% Optional logo shown at top of title page
-\newcommand{\@tpLogo}{}
-\newcommand{\TitlePageLogo}[1]{\renewcommand{\@tpLogo}{#1}}
-
 %% Set title page header
 \newcommand{\TitlePageHeader}[1]{%
   \renewcommand{\@tpHeader}{#1}%
+}
+
+%% Set title page logo (path to image file)
+\newcommand{\TitlePageLogo}[1]{%
+  \renewcommand{\@tpLogo}{#1}%
 }
 
 %% Set main project title
@@ -189,11 +192,10 @@
   \begin{titlepage}
     \thispagestyle{empty}
     \centering
-    \vspace*{0.3cm}
+    \vspace*{0.5cm}
 
-    \ifx\@tpLogo\@empty\else
-      \includegraphics[height=3cm]{\@tpLogo}\par\vspace{0.6cm}
-    \fi
+    \IfFileExists{\@tpLogo}{%
+      \includegraphics[height=3cm]{\@tpLogo}\par\vspace{0.6cm}}{}
 
     {\large \textbf{\@tpHeader}}
 
@@ -203,7 +205,7 @@
     \vspace{0.2cm}
     {\@tpSubTitle}
 
-    \vspace{2.5cm}
+    \vspace{3.5cm}
     {\large \textbf{Submitted by:}}
 
     \vspace{0.2cm}

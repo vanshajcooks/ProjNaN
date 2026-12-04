@@ -1,0 +1,30 @@
+digraph G {
+graph [fontname="DejaVu Sans", bgcolor=white, dpi=200, pad=0.25, fontsize=12];
+node [fontname="DejaVu Sans", fontsize=11, style=filled, fillcolor="#F3F4F6", color="#1F2937", fontcolor=black];
+edge [fontname="DejaVu Sans", fontsize=10, color="#1F2937", fontcolor=black];
+
+rankdir=LR; nodesep=0.2; ranksep=0.55;
+node [shape=box, style="filled", fillcolor="#F3F4F6"];
+User [label="<<abstract>>\nUser"];
+Student [label="Student"]; Teacher [label="Teacher"];
+GH [label="<<system>>\nGitHub REST API\n& Webhooks"];
+HE [label="<<system>>\nHeuristic Evaluator"];
+Student -> User [arrowhead=onormal]; Teacher -> User [arrowhead=onormal];
+subgraph cluster_sys { label="ProjNaN Platform"; labeljust=l; style=solid; color="#1F2937"; fillcolor=white; bgcolor=white; fontsize=13;
+node [shape=ellipse, fillcolor=white];
+reg [label="Register / Login &\nLink GitHub Handle"]; chat [label="Use Real-Time\nProject Chat"];
+tclass [label="Create Class &\nJoin Code"]; tteam [label="Create Team"]; tver [label="Verify / Reject\nTask Evidence"];
+tmile [label="Complete Milestone\n(+XP)"]; tarena [label="Manage Arena\nChallenges"]; trev [label="Post Project Review"];
+sjc [label="Join Class via Code"]; sjt [label="Join Class Team"]; stask [label="Create & Update\nTasks"];
+sev [label="Submit Task\nEvidence"]; sheur [label="Compute Heuristic\nConfidence Score"];
+ssync [label="Sync GitHub\nRepository"]; sxp [label="Credit Idempotent XP"]; sarena [label="Complete Arena\nChallenge"];
+}
+edge [arrowhead=none];
+User -> reg; User -> chat;
+Teacher -> tclass; Teacher -> tteam; Teacher -> tver; Teacher -> tmile; Teacher -> tarena; Teacher -> trev;
+Student -> sjc; Student -> sjt; Student -> stask; Student -> sev; Student -> ssync; Student -> sarena;
+sev -> sheur [style=dashed, arrowhead=open, label="<<include>>"];
+sxp -> ssync [style=dashed, arrowhead=open, label="<<extend>>", dir=forward];
+sheur -> HE; ssync -> GH; sxp -> GH;
+
+}

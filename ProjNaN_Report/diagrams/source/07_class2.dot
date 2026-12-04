@@ -1,0 +1,31 @@
+digraph G {
+graph [fontname="DejaVu Sans", bgcolor=white, dpi=200, pad=0.25, fontsize=12];
+node [fontname="DejaVu Sans", fontsize=11, style=filled, fillcolor="#F3F4F6", color="#1F2937", fontcolor=black];
+edge [fontname="DejaVu Sans", fontsize=10, color="#1F2937", fontcolor=black];
+
+rankdir=TB; nodesep=0.6; ranksep=1.0;
+P [shape=plain, style="", label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="3" BGCOLOR="white"><TR><TD BGCOLOR="#F3F4F6"><B>Project</B></TD></TR><HR/><TR><TD ALIGN="LEFT">+ id</TD></TR><TR><TD ALIGN="LEFT">+ name</TD></TR></TABLE>>];
+U [shape=plain, style="", label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="3" BGCOLOR="white"><TR><TD BGCOLOR="#F3F4F6"><B>User</B></TD></TR><HR/><TR><TD ALIGN="LEFT">+ id</TD></TR><TR><TD ALIGN="LEFT">+ username</TD></TR><TR><TD ALIGN="LEFT">+ github_username</TD></TR></TABLE>>];
+R [shape=plain, style="", label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="3" BGCOLOR="white"><TR><TD BGCOLOR="#F3F4F6"><B>Repository</B></TD></TR><HR/><TR><TD ALIGN="LEFT">+ id</TD></TR><TR><TD ALIGN="LEFT">+ project_id</TD></TR><TR><TD ALIGN="LEFT">+ owner</TD></TR><TR><TD ALIGN="LEFT">+ repo_name</TD></TR><TR><TD ALIGN="LEFT">+ default_branch</TD></TR><TR><TD ALIGN="LEFT">+ sync_status</TD></TR><TR><TD ALIGN="LEFT">+ sync_error</TD></TR><HR/><TR><TD ALIGN="LEFT">+ syncRepository()</TD></TR></TABLE>>];
+A [shape=plain, style="", label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="3" BGCOLOR="white"><TR><TD BGCOLOR="#F3F4F6"><B>GitHubActivity</B></TD></TR><HR/><TR><TD ALIGN="LEFT">+ id</TD></TR><TR><TD ALIGN="LEFT">+ repository_id</TD></TR><TR><TD ALIGN="LEFT">+ user_id</TD></TR><TR><TD ALIGN="LEFT">+ activity_type</TD></TR><TR><TD ALIGN="LEFT">+ commit_hash</TD></TR><TR><TD ALIGN="LEFT">+ pr_number</TD></TR><TR><TD ALIGN="LEFT">+ author_username</TD></TR><HR/><TR><TD ALIGN="LEFT">+ reconcileUnattributedActivities()</TD></TR></TABLE>>];
+Co [shape=plain, style="", label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="3" BGCOLOR="white"><TR><TD BGCOLOR="#F3F4F6"><B>Contribution</B></TD></TR><HR/><TR><TD ALIGN="LEFT">+ id</TD></TR><TR><TD ALIGN="LEFT">+ user_id</TD></TR><TR><TD ALIGN="LEFT">+ project_id</TD></TR><TR><TD ALIGN="LEFT">+ activity_type</TD></TR><TR><TD ALIGN="LEFT">+ xp</TD></TR><TR><TD ALIGN="LEFT">+ points</TD></TR><TR><TD ALIGN="LEFT">+ external_id</TD></TR><HR/><TR><TD ALIGN="LEFT">+ recordContribution()</TD></TR></TABLE>>];
+Ar [shape=plain, style="", label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="3" BGCOLOR="white"><TR><TD BGCOLOR="#F3F4F6"><B>ArenaChallenge</B></TD></TR><HR/><TR><TD ALIGN="LEFT">+ id</TD></TR><TR><TD ALIGN="LEFT">+ title</TD></TR><TR><TD ALIGN="LEFT">+ xp_reward</TD></TR><TR><TD ALIGN="LEFT">+ difficulty</TD></TR></TABLE>>];
+UC [shape=plain, style="", label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="3" BGCOLOR="white"><TR><TD BGCOLOR="#F3F4F6"><B>UserChallenge</B></TD></TR><HR/><TR><TD ALIGN="LEFT">+ status</TD></TR><TR><TD ALIGN="LEFT">+ evidence</TD></TR></TABLE>>];
+Ac [shape=plain, style="", label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="3" BGCOLOR="white"><TR><TD BGCOLOR="#F3F4F6"><B>Achievement</B></TD></TR><HR/><TR><TD ALIGN="LEFT">+ id</TD></TR><TR><TD ALIGN="LEFT">+ user_id</TD></TR><TR><TD ALIGN="LEFT">+ title</TD></TR><TR><TD ALIGN="LEFT">+ xp_reward</TD></TR></TABLE>>];
+Ch [shape=plain, style="", label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="3" BGCOLOR="white"><TR><TD BGCOLOR="#F3F4F6"><B>ChatChannel</B></TD></TR><HR/><TR><TD ALIGN="LEFT">+ id</TD></TR><TR><TD ALIGN="LEFT">+ project_id</TD></TR><TR><TD ALIGN="LEFT">+ name</TD></TR><TR><TD ALIGN="LEFT">+ slug</TD></TR></TABLE>>];
+Cm [shape=plain, style="", label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="3" BGCOLOR="white"><TR><TD BGCOLOR="#F3F4F6"><B>ChatMessage</B></TD></TR><HR/><TR><TD ALIGN="LEFT">+ id</TD></TR><TR><TD ALIGN="LEFT">+ channel_id</TD></TR><TR><TD ALIGN="LEFT">+ user_id</TD></TR><TR><TD ALIGN="LEFT">+ content</TD></TR></TABLE>>];
+N [shape=plain, style="", label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="3" BGCOLOR="white"><TR><TD BGCOLOR="#F3F4F6"><B>Notification</B></TD></TR><HR/><TR><TD ALIGN="LEFT">+ id</TD></TR><TR><TD ALIGN="LEFT">+ user_id</TD></TR><TR><TD ALIGN="LEFT">+ message</TD></TR><TR><TD ALIGN="LEFT">+ is_read</TD></TR></TABLE>>];
+P -> R [arrowhead=none, taillabel="1", headlabel="*", label="", labeldistance=1.8, labelangle=20];
+R -> A [arrowhead=none, taillabel="1", headlabel="*", label="", labeldistance=1.8, labelangle=20];
+U -> A [arrowhead=none, taillabel="0..1", headlabel="*", label="", labeldistance=1.8, labelangle=20];
+U -> Co [arrowhead=none, taillabel="1", headlabel="*", label="", labeldistance=1.8, labelangle=20];
+P -> Co [arrowhead=none, taillabel="1", headlabel="*", label="", labeldistance=1.8, labelangle=20];
+Ar -> UC [arrowhead=none, taillabel="1", headlabel="*", label="", labeldistance=1.8, labelangle=20];
+U -> UC [arrowhead=none, taillabel="1", headlabel="*", label="", labeldistance=1.8, labelangle=20];
+U -> Ac [arrowhead=none, taillabel="1", headlabel="*", label="", labeldistance=1.8, labelangle=20];
+P -> Ch [arrowhead=none, taillabel="1", headlabel="*", label="", labeldistance=1.8, labelangle=20];
+Ch -> Cm [arrowhead=none, taillabel="1", headlabel="*", label="", labeldistance=1.8, labelangle=20];
+U -> Cm [arrowhead=none, taillabel="1", headlabel="*", label="", labeldistance=1.8, labelangle=20];
+U -> N [arrowhead=none, taillabel="1", headlabel="*", label="", labeldistance=1.8, labelangle=20];
+
+}

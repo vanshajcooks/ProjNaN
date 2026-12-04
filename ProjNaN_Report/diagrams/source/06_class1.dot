@@ -1,0 +1,29 @@
+digraph G {
+graph [fontname="DejaVu Sans", bgcolor=white, dpi=200, pad=0.25, fontsize=12];
+node [fontname="DejaVu Sans", fontsize=11, style=filled, fillcolor="#F3F4F6", color="#1F2937", fontcolor=black];
+edge [fontname="DejaVu Sans", fontsize=10, color="#1F2937", fontcolor=black];
+
+rankdir=TB; nodesep=0.35; ranksep=0.8;
+U [shape=plain, style="", label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="3" BGCOLOR="white"><TR><TD BGCOLOR="#F3F4F6"><B>User</B></TD></TR><HR/><TR><TD ALIGN="LEFT">+ id</TD></TR><TR><TD ALIGN="LEFT">+ name</TD></TR><TR><TD ALIGN="LEFT">+ username</TD></TR><TR><TD ALIGN="LEFT">+ github_username</TD></TR><TR><TD ALIGN="LEFT">+ email</TD></TR><TR><TD ALIGN="LEFT">+ role</TD></TR><TR><TD ALIGN="LEFT">+ xp</TD></TR><TR><TD ALIGN="LEFT">+ points</TD></TR><TR><TD ALIGN="LEFT">+ rank</TD></TR></TABLE>>];
+C [shape=plain, style="", label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="3" BGCOLOR="white"><TR><TD BGCOLOR="#F3F4F6"><B>Class</B></TD></TR><HR/><TR><TD ALIGN="LEFT">+ id</TD></TR><TR><TD ALIGN="LEFT">+ name</TD></TR><TR><TD ALIGN="LEFT">+ code</TD></TR><TR><TD ALIGN="LEFT">+ teacher_id</TD></TR></TABLE>>];
+T [shape=plain, style="", label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="3" BGCOLOR="white"><TR><TD BGCOLOR="#F3F4F6"><B>Team</B></TD></TR><HR/><TR><TD ALIGN="LEFT">+ id</TD></TR><TR><TD ALIGN="LEFT">+ name</TD></TR><TR><TD ALIGN="LEFT">+ class_id</TD></TR><TR><TD ALIGN="LEFT">+ leader_id</TD></TR><HR/><TR><TD ALIGN="LEFT">+ joinTeam(teamId, userId)</TD></TR></TABLE>>];
+P [shape=plain, style="", label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="3" BGCOLOR="white"><TR><TD BGCOLOR="#F3F4F6"><B>Project</B></TD></TR><HR/><TR><TD ALIGN="LEFT">+ id</TD></TR><TR><TD ALIGN="LEFT">+ name</TD></TR><TR><TD ALIGN="LEFT">+ team_id</TD></TR><TR><TD ALIGN="LEFT">+ class_id</TD></TR><TR><TD ALIGN="LEFT">+ progress</TD></TR><TR><TD ALIGN="LEFT">+ status</TD></TR></TABLE>>];
+M [shape=plain, style="", label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="3" BGCOLOR="white"><TR><TD BGCOLOR="#F3F4F6"><B>Milestone</B></TD></TR><HR/><TR><TD ALIGN="LEFT">+ id</TD></TR><TR><TD ALIGN="LEFT">+ project_id</TD></TR><TR><TD ALIGN="LEFT">+ title</TD></TR><TR><TD ALIGN="LEFT">+ xp_reward</TD></TR><TR><TD ALIGN="LEFT">+ status</TD></TR></TABLE>>];
+K [shape=plain, style="", label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="3" BGCOLOR="white"><TR><TD BGCOLOR="#F3F4F6"><B>Task</B></TD></TR><HR/><TR><TD ALIGN="LEFT">+ id</TD></TR><TR><TD ALIGN="LEFT">+ project_id</TD></TR><TR><TD ALIGN="LEFT">+ milestone_id</TD></TR><TR><TD ALIGN="LEFT">+ assigned_to_id</TD></TR><TR><TD ALIGN="LEFT">+ status</TD></TR><TR><TD ALIGN="LEFT">+ xp_value</TD></TR></TABLE>>];
+V [shape=plain, style="", label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="3" BGCOLOR="white"><TR><TD BGCOLOR="#F3F4F6"><B>TaskVerification</B></TD></TR><HR/><TR><TD ALIGN="LEFT">+ id</TD></TR><TR><TD ALIGN="LEFT">+ task_id</TD></TR><TR><TD ALIGN="LEFT">+ confidence_score</TD></TR><TR><TD ALIGN="LEFT">+ verification_state</TD></TR><TR><TD ALIGN="LEFT">+ verified_by_id</TD></TR></TABLE>>];
+F [shape=plain, style="", label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="3" BGCOLOR="white"><TR><TD BGCOLOR="#F3F4F6"><B>Feedback</B></TD></TR><HR/><TR><TD ALIGN="LEFT">+ id</TD></TR><TR><TD ALIGN="LEFT">+ project_id</TD></TR><TR><TD ALIGN="LEFT">+ teacher_id</TD></TR><TR><TD ALIGN="LEFT">+ content</TD></TR></TABLE>>];
+{rank=same; U; C}
+{rank=same; T; P; F}
+{rank=same; M; K; V}
+C -> T [arrowhead=none, taillabel="1", headlabel="*", label="", labeldistance=1.8, labelangle=20];
+U -> C [arrowhead=none, taillabel="*", headlabel="*", label="enrols in", labeldistance=1.8, labelangle=20];
+U -> T [arrowhead=none, taillabel="*", headlabel="*", label="member of", labeldistance=1.8, labelangle=20];
+T -> P [arrowhead=none, taillabel="1", headlabel="*", label="", labeldistance=1.8, labelangle=20];
+P -> M [arrowhead=none, taillabel="1", headlabel="*", label="", labeldistance=1.8, labelangle=20];
+P -> K [arrowhead=none, taillabel="1", headlabel="*", label="", labeldistance=1.8, labelangle=20];
+M -> K [arrowhead=none, taillabel="0..1", headlabel="*", label="", labeldistance=1.8, labelangle=20];
+K -> V [arrowhead=none, taillabel="1", headlabel="*", label="", labeldistance=1.8, labelangle=20];
+U -> K [arrowhead=none, taillabel="0..1", headlabel="*", label="assigned to", labeldistance=1.8, labelangle=20];
+P -> F [arrowhead=none, taillabel="1", headlabel="*", label="", labeldistance=1.8, labelangle=20];
+
+}

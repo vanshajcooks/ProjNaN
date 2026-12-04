@@ -1,0 +1,15 @@
+digraph G {
+graph [fontname="DejaVu Sans", bgcolor=white, dpi=200, pad=0.25, fontsize=12];
+node [fontname="DejaVu Sans", fontsize=11, style=filled, fillcolor="#F3F4F6", color="#1F2937", fontcolor=black];
+edge [fontname="DejaVu Sans", fontsize=10, color="#1F2937", fontcolor=black];
+
+rankdir=TB; nodesep=0.6; ranksep=0.7;
+s0 [shape=circle, label="", width=0.25, fillcolor="#1F2937"]; s1 [shape=doublecircle, label="", width=0.25, fillcolor="#1F2937"];
+P [shape=box, style="rounded,filled", label="Planned", width=1.4, height=0.7];
+I [shape=box, style="rounded,filled", label="In Progress", width=1.4, height=0.7];
+V [shape=box, style="rounded,filled", label="Verification\nPending", width=1.4, height=0.7];
+Cm [shape=box, style="rounded,filled", label="Completed", width=1.4, height=0.7];
+s0 -> P; P -> I [label="student starts task"]; I -> V [label="submitEvidence()\n[evidence non-empty]"];
+V -> Cm [label="confirmVerification(approved = true)\n[role == teacher]"]; V -> I [label="confirmVerification(approved = false)\n[role == teacher]", constraint=false]; Cm -> s1;
+
+}

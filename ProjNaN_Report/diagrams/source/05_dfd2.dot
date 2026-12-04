@@ -1,0 +1,27 @@
+digraph G {
+graph [fontname="DejaVu Sans", bgcolor=white, dpi=200, pad=0.25, fontsize=12];
+node [fontname="DejaVu Sans", fontsize=11, style=filled, fillcolor="#F3F4F6", color="#1F2937", fontcolor=black];
+edge [fontname="DejaVu Sans", fontsize=10, color="#1F2937", fontcolor=black];
+
+rankdir=TB; nodesep=0.3; ranksep=0.8;
+G [label="GitHub Cloud", shape=box, fillcolor=white, penwidth=2];
+P31 [label="3.1\nFetch Repo Telemetry /\nVerify Webhook Signature", shape=ellipse, fillcolor="#F3F4F6"];
+P32 [label="3.2\nMatch Author &\nRetroactive Backfill", shape=ellipse, fillcolor="#F3F4F6"];
+P33 [label="3.3\nRecord Idempotent\nContribution", shape=ellipse, fillcolor="#F3F4F6"];
+P34 [label="3.4\nUpdate Sync Status", shape=ellipse, fillcolor="#F3F4F6"];
+D3 [shape=plain, style="", label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5" STYLE="rounded"><TR><TD BORDER="1" SIDES="TB" BGCOLOR="#F3F4F6"><B>D3</B></TD><TD BORDER="1" SIDES="TBR" BGCOLOR="white">repositories,<BR/>github_activities</TD></TR></TABLE>>];
+D1 [shape=plain, style="", label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5" STYLE="rounded"><TR><TD BORDER="1" SIDES="TB" BGCOLOR="#F3F4F6"><B>D1</B></TD><TD BORDER="1" SIDES="TBR" BGCOLOR="white">users, team_members</TD></TR></TABLE>>];
+D4 [shape=plain, style="", label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5" STYLE="rounded"><TR><TD BORDER="1" SIDES="TB" BGCOLOR="#F3F4F6"><B>D4</B></TD><TD BORDER="1" SIDES="TBR" BGCOLOR="white">contributions</TD></TR></TABLE>>];
+G -> P31 [label="commits, PRs, issues,\nwebhook payloads"];
+P31 -> G [label="sync requests (PAT)"];
+D3 -> P31 [label="repository record,\nsecrets"];
+P31 -> P32 [label="raw activity"];
+D1 -> P32 [label="github_username,\nusername, name"];
+P32 -> D3 [label="attributed activity rows"];
+P32 -> P33 [label="matched activity"];
+P33 -> D4 [label="external_id,\nXP and points"];
+P33 -> D1 [label="updated XP and rank"];
+P31 -> P34 [label="fetch result"];
+P34 -> D3 [label="synced / error,\nsync_error"];
+
+}

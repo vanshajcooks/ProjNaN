@@ -1,0 +1,570 @@
+\documentclass[oneside,openany]{tietreport}
+
+% Fonts and encoding
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+
+% Import images and graphics
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{float}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{pdflscape}
+
+% Bibliography configuration (Matching TIET template: Biber backend, alphabetic style)
+\usepackage[
+  date=year,
+  style=alphabetic,
+  backend=biber,
+  sorting=nty,
+  maxnames=5,
+  minnames=3,
+  maxalphanames=4,
+  minalphanames=3,
+  backref=true,
+  doi=false,
+  isbn=false,
+  url=false,
+  eprint=false
+]{biblatex}
+\addbibresource{references.bib}
+
+%% ==================================================
+%% TITLE PAGE FIELDS
+%% ==================================================
+
+% Optional logo (file is skipped automatically if it does not exist)
+\TitlePageLogo{logos/logo.png}
+
+\TitlePageHeader{%
+  UCS 503 - Software Engineering%
+}
+
+\ProjectTitle{%
+  ProjNaN%
+}
+
+\ProjectSubTitle{%
+  An Educational Collaborative Project Management and Contribution Verification Platform%
+}
+
+\author{%
+  \texttt{1024160114} Vanshaj Sharma \\
+  \texttt{1024160100} Aryan Thakkar%
+}
+
+\TitlePageSubText{%
+  Group: \texttt{\textbf{3P14}} BE Third Year, CSE%
+}
+
+\AdvisorName{%
+  Dr. Anushka%
+}
+
+\TitlePageFooterText{{%
+    \large Final Evaluation \\[0.2cm]
+    \bfseries Computer Science and Engineering
+    Department%
+  } \\[0.15cm]
+  Thapar Institute of Engineering and Technology,
+  Patiala%
+}
+\hypersetup{hidelinks}
+\raggedbottom
+\setlength{\emergencystretch}{3em}
+\setlength{\headheight}{14.5pt}
+
+\begin{document}
+
+\maketitle
+
+\tableofcontents
+\listoffigures
+\listoftables
+
+\chapter{Project Selection Phase}
+
+\section{Software Bid}
+
+\subsubsection{Client and Domain}
+The intended users are undergraduate Computer Science and Software Engineering courses, specifically the capstone and lab-based team projects run at TIET Patiala, where students apply the software engineering lifecycle taught in the course ~\cite{sommerville2015} ~\cite{pressman2019}.
+
+\subsubsection{Problem Identified}
+\begin{enumerate}
+  \item \textbf{Free-riding in student teams.} A single group grade hides how work was actually divided, so active students end up carrying teammates who contribute little.
+  \item \textbf{No evidence behind task completion.} Students can mark a task as done without attaching any code, commit or pull request that shows the work exists.
+  \item \textbf{Fragmented tooling.} Class rosters (the LMS), issue tracking, team chat and GitHub all live in separate tools, so no single place shows who did what.
+\end{enumerate}
+
+\subsubsection{Proposed Solution}
+ProjNaN is an all-in-one academic project platform. It combines class join codes, class-scoped team joining, a task state machine, GitHub commit, pull request and issue telemetry ~\cite{githubapi2024}, a deterministic heuristic that scores submitted evidence, teacher-gated XP approval, and real-time team chat.
+
+\subsubsection{Feasibility and Cost}
+The platform is built entirely with open-source tools: React 19 ~\cite{react2024} and Vite ~\cite{vite2024} on the front end, Express.js ~\cite{express2024} on Node.js 22 or later, the native \texttt{node:\allowbreak{}sqlite} module in WAL mode ~\cite{sqlite2024} for storage, and WebSockets and Server-Sent Events (SSE) for live updates. No hosted database is needed for local or academic deployment, so there is no recurring infrastructure cost.
+
+\subsubsection{Deliverables}
+\begin{itemize}
+  \item Software Bid and Proposal
+  \item IEEE-format Software Requirements Specification (SRS)
+  \item Mid-semester prototype
+  \item Final full-stack web application, passing 75 of 75 automated tests
+  \item End-semester project report (this document)
+\end{itemize}
+
+\section{Project Overview}
+ProjNaN has two user roles, each with a distinct set of permissions.
+
+{\small\renewcommand{\arraystretch}{1.25}
+\begin{longtable}{|p{\dimexpr(\textwidth-26.2pt)*222/1000\relax}|p{\dimexpr(\textwidth-26.2pt)*778/1000\relax}|}
+\hline
+\textbf{Role} & \textbf{Responsibilities} \\
+\hline
+\endfirsthead
+\hline
+\textbf{Role} & \textbf{Responsibilities} \\
+\hline
+\endhead
+\textbf{Teacher (\texttt{teacher})} & Creates classes (each gets an auto-generated 6-character join code) and teams; assigns tasks and milestones with custom XP values; reviews tasks in the \texttt{Verification Pending} state and confirms or rejects them; completes milestones; monitors each member's share of contribution; creates Weekly Arena challenges; posts project reviews. \\
+\hline
+\textbf{Student (\texttt{student})} & Registers, optionally with a \texttt{github\_\allowbreak{}username}; joins classes using the join code; joins teams inside enrolled classes (\texttt{POST /\allowbreak{}api/\allowbreak{}teams/\allowbreak{}:\allowbreak{}id/\allowbreak{}join}); chats with the team in real time; works tasks through \texttt{Planned}, \texttt{In Progress} and \texttt{Verification Pending}; submits pull request or commit evidence; syncs GitHub repositories; earns verified XP, ranks and badges. \\
+\hline
+\end{longtable}}
+
+\subsubsection{Anti-Self-XP Safeguards}
+Students cannot award themselves unearned XP. Tasks created by a student are capped at 50 XP and milestones at 100 XP. Non-teachers receive \texttt{403 Forbidden} if they try to mark a task or milestone complete or to post a direct contribution.
+
+\chapter{Analysis Phase}
+
+\section{Use Cases}
+
+\subsection{Use-Case Diagrams}
+Figure \ref{fig:usecase} shows the actors and use cases of the platform. \texttt{Student} and \texttt{Teacher} specialise the abstract \texttt{User} actor. GitHub and the Heuristic Evaluator appear as external systems on the right.
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=\linewidth,height=0.62\textheight,keepaspectratio]{diagrams/01_usecase.png}
+  \caption{Use-case diagram of the ProjNaN platform}
+  \label{fig:usecase}
+\end{figure}
+
+\subsection{Use Case Templates}
+
+\subsubsection{Use Case UC-1: Enroll in Class and Join Team}
+
+{\small\renewcommand{\arraystretch}{1.25}
+\begin{longtable}{|p{\dimexpr(\textwidth-26.2pt)*222/1000\relax}|p{\dimexpr(\textwidth-26.2pt)*778/1000\relax}|}
+\hline
+\textbf{Actor} & Student (primary); Teacher (secondary, creates the class and team) \\
+\hline
+\textbf{Precondition} & The student is registered and authenticated with a JWT ~\cite{jwt2015}. \\
+\hline
+\textbf{Main flow} & 1. The student enters the 6-character class join code on the Dashboard (\texttt{POST /\allowbreak{}api/\allowbreak{}classes/\allowbreak{}join}).\newline 2. The system validates the code and adds the student to \texttt{class\_\allowbreak{}members}.\newline 3. The student opens Class Teams and clicks Join Team (\texttt{POST /\allowbreak{}api/\allowbreak{}teams/\allowbreak{}:\allowbreak{}id/\allowbreak{}join}).\newline 4. The system verifies class enrollment and adds the student to \texttt{team\_\allowbreak{}members} as a \texttt{member}. \\
+\hline
+\textbf{Alternate flow} & If the student is not enrolled in the team's class, the system rejects the request with \texttt{403 Forbidden}. \\
+\hline
+\textbf{Postcondition} & The student can access the team's projects, tasks and chat channels. \\
+\hline
+\end{longtable}}
+
+\subsubsection{Use Case UC-2: Submit Task Evidence and Teacher Verification}
+
+{\small\renewcommand{\arraystretch}{1.25}
+\begin{longtable}{|p{\dimexpr(\textwidth-26.2pt)*222/1000\relax}|p{\dimexpr(\textwidth-26.2pt)*778/1000\relax}|}
+\hline
+\textbf{Actors} & Student, Heuristic Evaluator (system), Teacher \\
+\hline
+\textbf{Precondition} & The task is \texttt{In Progress} and the student belongs to the project's team. \\
+\hline
+\textbf{Main flow} & 1. The student submits evidence text (a PR number, commit SHA or test summary) with \texttt{POST /\allowbreak{}api/\allowbreak{}tasks/\allowbreak{}:\allowbreak{}id/\allowbreak{}evidence}.\newline 2. The Heuristic Evaluator computes a confidence score from 0.50 to 1.00 by checking text length (over 30 characters), matching pull requests in \texttt{github\_\allowbreak{}activities}, and looking for commit SHA patterns.\newline 3. The system moves the task to \texttt{Verification Pending}, stores a \texttt{task\_\allowbreak{}verifications} row and notifies the teacher.\newline 4. The teacher reads the evidence and confidence badge and clicks Confirm (\texttt{POST /\allowbreak{}api/\allowbreak{}tasks/\allowbreak{}:\allowbreak{}id/\allowbreak{}verify} with \texttt{approved:\allowbreak{} true}).\newline 5. The system marks the task \texttt{Completed}, awards task XP and points, recalculates project progress, records an idempotent contribution and notifies the student. \\
+\hline
+\textbf{Alternate flow} & If the teacher clicks Reject (\texttt{approved:\allowbreak{} false}), the task returns to \texttt{In Progress}, no XP is awarded and a rejection notice is sent. If a student calls \texttt{POST /\allowbreak{}api/\allowbreak{}tasks/\allowbreak{}:\allowbreak{}id/\allowbreak{}verify}, the RBAC check returns \texttt{403 Forbidden}. \\
+\hline
+\textbf{Postcondition} & The task is either \texttt{Completed} with XP credited, or back in \texttt{In Progress} with no XP. \\
+\hline
+\end{longtable}}
+
+\subsubsection{Use Case UC-3: Sync GitHub Repository and Reconcile Contributor XP}
+
+{\small\renewcommand{\arraystretch}{1.25}
+\begin{longtable}{|p{\dimexpr(\textwidth-26.2pt)*222/1000\relax}|p{\dimexpr(\textwidth-26.2pt)*778/1000\relax}|}
+\hline
+\textbf{Actors} & Student or Teacher; GitHub REST API v3 (external) \\
+\hline
+\textbf{Precondition} & The project has a linked repository (\texttt{owner/\allowbreak{}repo\_\allowbreak{}name}, with an optional AES-256-GCM encrypted PAT). \\
+\hline
+\textbf{Main flow} & 1. The user clicks Sync Now (\texttt{POST /\allowbreak{}api/\allowbreak{}github/\allowbreak{}:\allowbreak{}project\allowbreak{}Id/\allowbreak{}sync}).\newline 2. The system fetches recent commits (+15 XP), pull requests (+25 XP) and issues (+10 XP).\newline 3. It matches each author to a project member through \texttt{github\_\allowbreak{}username}, \texttt{username} or \texttt{name}.\newline 4. It records each contribution with a unique \texttt{external\_\allowbreak{}id} (\texttt{commit:\allowbreak{}<sha>}, \texttt{pr:\allowbreak{}<repo\allowbreak{}Id>:\allowbreak{}<num>}, \texttt{issue:\allowbreak{}<repo\allowbreak{}Id>:\allowbreak{}<num>}) so XP is never counted twice.\newline 5. It runs \texttt{reconcile\allowbreak{}Unattributed\allowbreak{}Activities} to credit earlier rows with \texttt{user\_\allowbreak{}id IS NULL} if a member has since linked their \texttt{github\_\allowbreak{}username}. \\
+\hline
+\textbf{Alternate flow} & If GitHub returns \texttt{404} or the network fails, the system sets \texttt{sync\_\allowbreak{}status = 'error'} and stores a \texttt{sync\_\allowbreak{}error} message without crashing. \\
+\hline
+\textbf{Postcondition} & Repository activity is attributed to team members and XP is credited exactly once per activity. \\
+\hline
+\end{longtable}}
+
+\section{Activity Diagram and Swimlane Diagram}
+Figure \ref{fig:swimlane} follows task evidence from submission to the teacher's decision across four swimlanes: \texttt{Student}, \texttt{Proj\allowbreak{}Na\allowbreak{}N System}, \texttt{Heuristic Evaluator} and \texttt{Teacher}.
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=\linewidth,height=0.80\textheight,keepaspectratio]{diagrams/02_swimlane.png}
+  \caption{Swimlane activity diagram for task evidence submission and verification}
+  \label{fig:swimlane}
+\end{figure}
+
+\section{Data Flow Diagrams (DFDs)}
+
+\subsection{DFD Level 0 (Context Diagram)}
+The context diagram treats ProjNaN as a single process, \texttt{0.\allowbreak{}0}, exchanging data with three external entities: \texttt{Student}, \texttt{Teacher} and \texttt{Git\allowbreak{}Hub Cloud}.
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=\linewidth,height=0.50\textheight,keepaspectratio]{diagrams/03_dfd0.png}
+  \caption{DFD Level 0: context diagram}
+  \label{fig:dfd0}
+\end{figure}
+
+\begin{landscape}
+
+\subsection{DFD Level 1}
+Level 1 splits process \texttt{0.\allowbreak{}0} into five processes and five data stores. Process 2.0 reads pull request data from D3 to score evidence, and processes 2.0 and 3.0 send verified XP events to the ledger (4.0) and raise alerts through 5.0.
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=\linewidth,height=0.62\textheight,keepaspectratio]{diagrams/04_dfd1.png}
+  \caption{DFD Level 1: five processes and five data stores}
+  \label{fig:dfd1}
+\end{figure}
+
+\end{landscape}
+
+\subsection{DFD Level 2: Process 3.0, GitHub Sync and Webhook Processor}
+Process 3.0 breaks down into four steps: fetching telemetry or verifying a webhook signature (3.1), matching authors and backfilling (3.2), recording an idempotent contribution (3.3) and updating the sync status (3.4).
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=\linewidth,height=0.55\textheight,keepaspectratio]{diagrams/05_dfd2.png}
+  \caption{DFD Level 2: decomposition of process 3.0}
+  \label{fig:dfd2}
+\end{figure}
+
+\section{Software Requirements Specification (IEEE Format)}
+The complete 17-page IEEE SRS is available as \texttt{SRS/\allowbreak{}srs\_\allowbreak{}main.\allowbreak{}pdf}. Its main points are summarised here.
+
+\subsubsection{Purpose and Scope}
+ProjNaN is a web-based platform for tracking academic projects and verifying each student's contribution in UCS 503.
+
+\subsubsection{Functional Requirements}
+
+{\small\renewcommand{\arraystretch}{1.25}
+\begin{longtable}{|p{\dimexpr(\textwidth-26.2pt)*189/1000\relax}|p{\dimexpr(\textwidth-26.2pt)*811/1000\relax}|}
+\caption{Functional requirements summary}\label{tab:fr}\\
+\hline
+\textbf{ID} & \textbf{Requirement} \\
+\hline
+\endfirsthead
+\hline
+\textbf{ID} & \textbf{Requirement} \\
+\hline
+\endhead
+\textbf{FR-1, FR-2} & JWT authentication ~\cite{jwt2015}; registration with an optional \texttt{github\_\allowbreak{}username}; email verification; password reset; token revocation (\texttt{revoked\_\allowbreak{}tokens}). \\
+\hline
+\textbf{FR-3} & Class creation with unique 6-character join codes; student enrollment; class-scoped team joining (\texttt{POST /\allowbreak{}api/\allowbreak{}teams/\allowbreak{}:\allowbreak{}id/\allowbreak{}join}). \\
+\hline
+\textbf{FR-4, FR-5} & Project workspaces and milestones; four-state Kanban tasks; evidence submission; heuristic confidence scoring; teacher-only verification (\texttt{403} for students). \\
+\hline
+\textbf{FR-6} & GitHub repository linking with encrypted PATs; REST sync; HMAC-SHA256 webhooks; retroactive author matching. \\
+\hline
+\textbf{FR-7, FR-8} & Real-time project chat channels over SSE and WebSocket; persistent notifications. \\
+\hline
+\textbf{FR-9} & Idempotent contribution ledger; XP rank tiers (\texttt{Novice} 0 to 249, \texttt{Explorer} 250 to 499, \texttt{Contributor} 500 to 999, \texttt{Expert} 1000 to 1999, \texttt{Master} 2000 and above); Weekly Arena challenges; achievements; team analytics. \\
+\hline
+\end{longtable}}
+
+\subsubsection{Non-Functional Requirements}
+
+{\small\renewcommand{\arraystretch}{1.25}
+\begin{longtable}{|p{\dimexpr(\textwidth-26.2pt)*267/1000\relax}|p{\dimexpr(\textwidth-26.2pt)*733/1000\relax}|}
+\caption{Non-functional requirements summary}\label{tab:nfr}\\
+\hline
+\textbf{ID} & \textbf{Requirement} \\
+\hline
+\endfirsthead
+\hline
+\textbf{ID} & \textbf{Requirement} \\
+\hline
+\endhead
+\textbf{NFR-1 Security} & \texttt{bcryptjs} (10 rounds); RBAC middleware; IDOR isolation; XSS sanitization; sliding-window rate limiting (\texttt{429}); AES-256-GCM encryption of PATs. \\
+\hline
+\textbf{NFR-2 Reliability} & SQLite in WAL mode with foreign keys and atomic transactions; GitHub offline and \texttt{404} cases handled without failure. \\
+\hline
+\textbf{NFR-3 Usability and Performance} & Responsive React 19 single-page app; production bundle of 719.85 kB JS (218.40 kB gzip); 0 ESLint errors and warnings. \\
+\hline
+\end{longtable}}
+
+\section{User Stories and Story Cards}
+
+{\small\renewcommand{\arraystretch}{1.25}
+\begin{longtable}{|p{\dimexpr(\textwidth-51.4pt)*89/1000\relax}|p{\dimexpr(\textwidth-51.4pt)*378/1000\relax}|p{\dimexpr(\textwidth-51.4pt)*444/1000\relax}|p{\dimexpr(\textwidth-51.4pt)*89/1000\relax}|}
+\caption{User stories and story cards}\label{tab:stories}\\
+\hline
+\textbf{ID} & \textbf{User story} & \textbf{Acceptance criteria} & \textbf{Pts} \\
+\hline
+\endfirsthead
+\hline
+\textbf{ID} & \textbf{User story} & \textbf{Acceptance criteria} & \textbf{Pts} \\
+\hline
+\endhead
+US-01 & As a Teacher, I want to create a class with a join code and teams so students can organize cleanly. & The class gets a unique 6-character code; the teacher can view the roster and teams. & 3 \\
+\hline
+US-02 & As a Student, I want to join a class team and link my GitHub username so my commits earn XP. & \texttt{POST /\allowbreak{}api/\allowbreak{}teams/\allowbreak{}:\allowbreak{}id/\allowbreak{}join} succeeds if enrolled and returns \texttt{403} if not; \texttt{github\_\allowbreak{}username} is editable at signup and in the profile. & 5 \\
+\hline
+US-03 & As a Student, I want to submit PR or commit evidence on tasks so the teacher can verify my work. & The task moves to \texttt{Verification Pending} with a heuristic score; the student cannot click Complete. & 5 \\
+\hline
+US-04 & As a Teacher, I want to approve or reject task evidence and complete milestones so XP is fairly earned. & Only the \texttt{teacher} role can confirm or reject tasks or complete milestones; XP updates atomically. & 5 \\
+\hline
+US-05 & As a Student, I want real-time project chat and Weekly Arena challenges so I can collaborate and compete. & Messages broadcast over SSE and WebSocket; Arena needs evidence of at least 10 characters and blocks duplicates. & 5 \\
+\hline
+\end{longtable}}
+
+\chapter{Design Phase}
+Each design diagram below is shown for two significant cases.
+
+\section{Class Diagram}
+
+\subsubsection{Case 1: Core Academic and Task Domain}
+This case covers \texttt{User}, \texttt{Class}, \texttt{Team}, \texttt{Project}, \texttt{Milestone}, \texttt{Task}, \texttt{Task\allowbreak{}Verification} and \texttt{Feedback}.
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=\linewidth,height=0.70\textheight,keepaspectratio]{diagrams/06_class1.png}
+  \caption{Class diagram, Case 1: academic and task domain}
+  \label{fig:class1}
+\end{figure}
+
+\subsubsection{Case 2: Telemetry, Gamification and Real-Time Domain}
+This case covers \texttt{Repository}, \texttt{Git\allowbreak{}Hub\allowbreak{}Activity}, \texttt{Contribution}, \texttt{Arena\allowbreak{}Challenge}, \texttt{User\allowbreak{}Challenge}, \texttt{Achievement}, \texttt{Chat\allowbreak{}Channel}, \texttt{Chat\allowbreak{}Message} and \texttt{Notification}. \texttt{User} and \texttt{Project} appear as references to Case 1.
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=\linewidth,height=0.60\textheight,keepaspectratio]{diagrams/07_class2.png}
+  \caption{Class diagram, Case 2: telemetry, gamification and chat domain}
+  \label{fig:class2}
+\end{figure}
+
+\begin{landscape}
+
+\section{Sequence Diagram}
+
+\subsubsection{Case 1: Task Evidence Submission, Heuristic Scoring, RBAC Guard and Teacher Verification}
+A student submits evidence and the task enters \texttt{Verification Pending}. A student calling the verify endpoint is stopped by the RBAC guard with \texttt{403 Forbidden}, while the teacher's call is allowed and leads to either rejection or completion.
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=\linewidth,height=0.62\textheight,keepaspectratio]{diagrams/08_seq1.png}
+  \caption{Sequence diagram, Case 1: task evidence and teacher verification}
+  \label{fig:seq1}
+\end{figure}
+
+\subsubsection{Case 2: GitHub Repository Sync, Author Matching and Idempotent XP Credit}
+A sync fetches commits, pull requests and issues, matches authors, credits XP once per activity, back-fills previously unattributed rows and finally sets the sync status.
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=\linewidth,height=0.62\textheight,keepaspectratio]{diagrams/09_seq2.png}
+  \caption{Sequence diagram, Case 2: GitHub sync and retroactive backfill}
+  \label{fig:seq2}
+\end{figure}
+
+\end{landscape}
+
+\section{Collaboration (Communication) Diagram}
+
+\subsubsection{Case 1: Teacher Approves Task Verification}
+Messages 1 to 6 show how a teacher's approval updates the task, the contribution ledger and the student's XP and rank.
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=\linewidth,height=0.30\textheight,keepaspectratio]{diagrams/10_collab1.png}
+  \caption{Collaboration diagram, Case 1: teacher approves a task}
+  \label{fig:collab1}
+\end{figure}
+
+\subsubsection{Case 2: Student Enrolls in a Class, Joins a Team and Links a GitHub Identity}
+Messages 1 to 5 show the enrollment step followed by class-scoped team joining.
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=\linewidth,height=0.28\textheight,keepaspectratio]{diagrams/11_collab2.png}
+  \caption{Collaboration diagram, Case 2: class enrollment and team join}
+  \label{fig:collab2}
+\end{figure}
+
+\section{State Chart Diagrams}
+
+\subsubsection{Case 1: Task Lifecycle}
+A task moves from \texttt{Planned} to \texttt{In Progress} to \texttt{Verification Pending}. Only a teacher can move it on to \texttt{Completed}, or send it back to \texttt{In Progress}.
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=\linewidth,height=0.60\textheight,keepaspectratio]{diagrams/12_state1.png}
+  \caption{State chart, Case 1: task lifecycle}
+  \label{fig:state1}
+\end{figure}
+
+\subsubsection{Case 2: GitHub Repository Sync Lifecycle}
+A repository starts \texttt{idle}, enters \texttt{syncing} on each sync request and ends in \texttt{synced} or \texttt{error}. Either end state can be re-synced manually.
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=\linewidth,height=0.45\textheight,keepaspectratio]{diagrams/13_state2.png}
+  \caption{State chart, Case 2: repository sync lifecycle}
+  \label{fig:state2}
+\end{figure}
+
+\chapter{Implementation}
+
+\section{Component Diagram}
+The React client talks to the Express server over REST with a JWT, over SSE for live updates and over WebSocket for chat. All requests pass through the security middleware before reaching the domain services, which read and write SQLite and call GitHub.
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=\linewidth,height=0.60\textheight,keepaspectratio]{diagrams/14_component.png}
+  \caption{Component diagram}
+  \label{fig:component}
+\end{figure}
+
+\section{Deployment Diagram}
+The React single-page app is served as static files from Vercel. The Node.js 22 or later host runs the Express API and the \texttt{/\allowbreak{}ws/\allowbreak{}chat} WebSocket server and keeps the SQLite database on a persistent disk at \texttt{/\allowbreak{}data/\allowbreak{}projnan.\allowbreak{}sqlite}. GitHub receives REST sync requests and sends HMAC-SHA256 signed webhooks to \texttt{/\allowbreak{}api/\allowbreak{}github/\allowbreak{}webhook}.
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=\linewidth,height=0.45\textheight,keepaspectratio]{diagrams/15_deploy.png}
+  \caption{Deployment diagram}
+  \label{fig:deploy}
+\end{figure}
+
+\section{Screenshots}
+Screenshots of the running application are placed below. Save each image as \texttt{screenshots/\allowbreak{}screenshot\allowbreak{}N.\allowbreak{}png} and it replaces the placeholder automatically.
+
+\begin{figure}[!htbp]
+  \centering
+  \IfFileExists{screenshots/screenshot1.png}{\includegraphics[width=\linewidth,height=0.38\textheight,keepaspectratio]{screenshots/screenshot1.png}}{\fbox{\parbox[c][0.28\textheight][c]{0.9\linewidth}{\centering\itshape Place screenshots/screenshot1.png here}}}
+  \caption{Landing, Login and Register pages, showing branding, role selection and the optional GitHub Username field on signup}
+  \label{fig:shot1}
+\end{figure}
+
+\begin{figure}[!htbp]
+  \centering
+  \IfFileExists{screenshots/screenshot2.png}{\includegraphics[width=\linewidth,height=0.38\textheight,keepaspectratio]{screenshots/screenshot2.png}}{\fbox{\parbox[c][0.28\textheight][c]{0.9\linewidth}{\centering\itshape Place screenshots/screenshot2.png here}}}
+  \caption{Teacher Dashboard, showing class cards with join codes, the Roster and Teams modal, the + Team and + Project actions, and the managed projects list}
+  \label{fig:shot2}
+\end{figure}
+
+\begin{figure}[!htbp]
+  \centering
+  \IfFileExists{screenshots/screenshot3.png}{\includegraphics[width=\linewidth,height=0.38\textheight,keepaspectratio]{screenshots/screenshot3.png}}{\fbox{\parbox[c][0.28\textheight][c]{0.9\linewidth}{\centering\itshape Place screenshots/screenshot3.png here}}}
+  \caption{Student Dashboard, showing enrolled-class stats, the Class Teams section with the Join Team button, and Your Projects}
+  \label{fig:shot3}
+\end{figure}
+
+\begin{figure}[!htbp]
+  \centering
+  \IfFileExists{screenshots/screenshot4.png}{\includegraphics[width=\linewidth,height=0.38\textheight,keepaspectratio]{screenshots/screenshot4.png}}{\fbox{\parbox[c][0.28\textheight][c]{0.9\linewidth}{\centering\itshape Place screenshots/screenshot4.png here}}}
+  \caption{Project workspace (\texttt{finbud}), showing the progress bar, task list, milestones with teacher-only Complete and Delete, and the GitHub repository card for \texttt{vanshajcooks/\allowbreak{}sample} with synced commits}
+  \label{fig:shot4}
+\end{figure}
+
+\begin{figure}[!htbp]
+  \centering
+  \IfFileExists{screenshots/screenshot5.png}{\includegraphics[width=\linewidth,height=0.38\textheight,keepaspectratio]{screenshots/screenshot5.png}}{\fbox{\parbox[c][0.28\textheight][c]{0.9\linewidth}{\centering\itshape Place screenshots/screenshot5.png here}}}
+  \caption{Task verification, showing a \texttt{Verification Pending} task with evidence text, the confidence badge and the teacher Confirm and Reject actions (students see Awaiting Teacher Review instead)}
+  \label{fig:shot5}
+\end{figure}
+
+\begin{figure}[!htbp]
+  \centering
+  \IfFileExists{screenshots/screenshot6.png}{\includegraphics[width=\linewidth,height=0.38\textheight,keepaspectratio]{screenshots/screenshot6.png}}{\fbox{\parbox[c][0.28\textheight][c]{0.9\linewidth}{\centering\itshape Place screenshots/screenshot6.png here}}}
+  \caption{Real-time team chat in \texttt{\#general} over SSE, the Weekly Arena leaderboard, and the Profile page with GitHub identity and bio settings}
+  \label{fig:shot6}
+\end{figure}
+
+\chapter{Testing}
+
+\section{Test Plan}
+\begin{itemize}
+  \item \textbf{Objective:} confirm functional correctness, role-based access control, the anti-self-XP rules, IDOR isolation, GitHub sync fault tolerance and a clean production frontend build.
+  \item \textbf{Test environment:} the Node.js \texttt{v22.\allowbreak{}23.\allowbreak{}5} native test runner (\texttt{node:\allowbreak{}test}) with Supertest \texttt{v7.\allowbreak{}0.\allowbreak{}0}, running against an isolated temporary SQLite database (\texttt{projnan.\allowbreak{}test.\allowbreak{}sqlite}) that is seeded before each run and deleted afterwards.
+  \item \textbf{Pass criteria:} all backend suites pass, ESLint reports no errors or warnings, and the Vite production build succeeds.
+\end{itemize}
+
+\section{Test Cases}
+
+{\small\renewcommand{\arraystretch}{1.25}
+\begin{longtable}{|p{\dimexpr(\textwidth-64.0pt)*89/1000\relax}|p{\dimexpr(\textwidth-64.0pt)*189/1000\relax}|p{\dimexpr(\textwidth-64.0pt)*300/1000\relax}|p{\dimexpr(\textwidth-64.0pt)*311/1000\relax}|p{\dimexpr(\textwidth-64.0pt)*111/1000\relax}|}
+\caption{Test cases and results}\label{tab:testcases}\\
+\hline
+\textbf{TC ID} & \textbf{Suite} & \textbf{Scenario and input} & \textbf{Expected result} & \textbf{Actual} \\
+\hline
+\endfirsthead
+\hline
+\textbf{TC ID} & \textbf{Suite} & \textbf{Scenario and input} & \textbf{Expected result} & \textbf{Actual} \\
+\hline
+\endhead
+TC-01 & \texttt{auth.\allowbreak{}test.\allowbreak{}js} & Register a student with \texttt{@test\_\allowbreak{}gh\_\allowbreak{}handle} and a valid password. & \texttt{201 Created}; the \texttt{@} is stripped and \texttt{github\_\allowbreak{}username} is stored. & Passed \\
+\hline
+TC-02 & \texttt{auth.\allowbreak{}test.\allowbreak{}js} & Log out, then reuse the revoked JWT on \texttt{GET /\allowbreak{}api/\allowbreak{}auth/\allowbreak{}me}. & \texttt{401 Unauthorized} (found in \texttt{revoked\_\allowbreak{}tokens}). & Passed \\
+\hline
+TC-03 & \texttt{core\allowbreak{}Workflow.\allowbreak{}test.\allowbreak{}js} & Student submits task evidence (\texttt{In Progress} to \texttt{Verification Pending}). & \texttt{200 OK} with a heuristic score of at least 0.70 attached. & Passed \\
+\hline
+TC-04 & \texttt{core\allowbreak{}Workflow.\allowbreak{}test.\allowbreak{}js} & Student tries to set milestone XP to 1800, or to complete a milestone or task. & Milestone capped at 100 XP and task at 50 XP; completion returns \texttt{403}. & Passed \\
+\hline
+TC-05 & \texttt{core\allowbreak{}Workflow.\allowbreak{}test.\allowbreak{}js} & An enrolled student joins a teacher's team (\texttt{POST /\allowbreak{}api/\allowbreak{}teams/\allowbreak{}:\allowbreak{}id/\allowbreak{}join}); an unenrolled student tries the same. & \texttt{200 OK} for the enrolled student; \texttt{403 Forbidden} for the other. & Passed \\
+\hline
+TC-06 & \texttt{core\allowbreak{}Workflow.\allowbreak{}test.\allowbreak{}js} & GitHub sync before and after a student links \texttt{github\_\allowbreak{}username}. & Commit (+15) and issue (+10) are credited retroactively with no duplicates. & Passed \\
+\hline
+TC-07 & \texttt{chat\allowbreak{}Realtime.\allowbreak{}test.\allowbreak{}js} & Send a message to a channel that has active SSE and WebSocket subscribers. & Stored in the database and broadcast live to subscribers. & Passed \\
+\hline
+TC-08 & \texttt{gamification.\allowbreak{}test.\allowbreak{}js} & Complete an arena challenge twice, or with evidence under 10 characters. & Duplicate blocked; short evidence rejected with \texttt{400}. & Passed \\
+\hline
+TC-09 & \texttt{security.\allowbreak{}test.\allowbreak{}js} & A non-member opens another team's project, chat or analytics; an XSS payload is posted; a burst of auth requests is sent. & IDOR returns \texttt{403}; script tags are stripped; the burst returns \texttt{429}. & Passed \\
+\hline
+\end{longtable}}
+
+\section{Test Reports by Peers (Automated and Peer Verification Summary)}
+
+{\small\renewcommand{\arraystretch}{1.25}
+\begin{longtable}{|p{\dimexpr(\textwidth-51.4pt)*267/1000\relax}|p{\dimexpr(\textwidth-51.4pt)*511/1000\relax}|p{\dimexpr(\textwidth-51.4pt)*89/1000\relax}|p{\dimexpr(\textwidth-51.4pt)*133/1000\relax}|}
+\caption{Automated backend test suite execution results}\label{tab:suites}\\
+\hline
+\textbf{Test suite file} & \textbf{Capabilities verified} & \textbf{Tests} & \textbf{Status} \\
+\hline
+\endfirsthead
+\hline
+\textbf{Test suite file} & \textbf{Capabilities verified} & \textbf{Tests} & \textbf{Status} \\
+\hline
+\endhead
+\texttt{auth.\allowbreak{}test.\allowbreak{}js} & Registration with GitHub handle, login, JWT revocation, email and reset tokens, profile updates & 20 & Passed \\
+\hline
+\texttt{chat\allowbreak{}Realtime.\allowbreak{}test.\allowbreak{}js} & Channel provisioning, message CRUD, SSE streaming, WebSocket dispatch & 8 & Passed \\
+\hline
+\texttt{core\allowbreak{}Workflow.\allowbreak{}test.\allowbreak{}js} & Classes, team join, tasks, heuristics, GitHub sync and backfill, webhooks, anti-self-XP guards & 31 & Passed \\
+\hline
+\texttt{gamification.\allowbreak{}test.\allowbreak{}js} & Weekly arena, evidence validation, rank tiers, class leaderboard, achievements & 8 & Passed \\
+\hline
+\texttt{security.\allowbreak{}test.\allowbreak{}js} & RBAC guards (\texttt{403}), IDOR isolation, XSS sanitization, rate limiting (\texttt{429}) & 8 & Passed \\
+\hline
+\textbf{Total} & Complete backend integration and security suite (6.85 s) & \textbf{75} & \textbf{Passed (75/75)} \\
+\hline
+\end{longtable}}
+
+\subsubsection{Frontend Verification}
+\begin{itemize}
+  \item \texttt{npm run lint}: 0 errors, 0 warnings.
+  \item \texttt{npm run build}: 719.85 kB JavaScript (218.40 kB gzip) and 63.30 kB CSS (11.00 kB gzip).
+\end{itemize}
+
+\printbibliography[heading=bibintoc]
+
+\end{document}
