@@ -1,0 +1,24 @@
+services:
+  - type: web
+    name: projnan-backend
+    runtime: node
+    plan: free
+    rootDir: code/src/backend
+    buildCommand: npm install
+    startCommand: node src/db/seed.js && node src/server.js
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: NODE_ENV
+        value: production
+      - key: JWT_SECRET
+        generateValue: true
+      - key: JWT_EXPIRES_IN
+        value: 7d
+      - key: DATABASE_PATH
+        value: ./data/projnan.sqlite
+      - key: CORS_ORIGINS
+        value: http://localhost:5173
+      - key: APP_URL
+        value: http://localhost:5173
