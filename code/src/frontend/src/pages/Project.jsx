@@ -1625,11 +1625,11 @@ function Project() {
                   marginBottom: "14px",
                 }}
               >
-                <option value="5">Score: 5/5 — Excellent</option>
-                <option value="4">Score: 4/5 — Good</option>
-                <option value="3">Score: 3/5 — Satisfactory</option>
-                <option value="2">Score: 2/5 — Needs Improvement</option>
-                <option value="1">Score: 1/5 — Action Required</option>
+                <option value="5">Score: 5/5 - Excellent</option>
+                <option value="4">Score: 4/5 - Good</option>
+                <option value="3">Score: 3/5 - Satisfactory</option>
+                <option value="2">Score: 2/5 - Needs Improvement</option>
+                <option value="1">Score: 1/5 - Action Required</option>
               </select>
 
               <label>Evaluation Comment *</label>

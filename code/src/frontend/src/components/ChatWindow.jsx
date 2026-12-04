@@ -399,7 +399,7 @@ function ChatWindow() {
 
         <div className="members-section">
           <div className="section-title">
-            <span>MEMBERS — {members.length}</span>
+            <span>MEMBERS ({members.length})</span>
           </div>
 
           <div className="member-list">

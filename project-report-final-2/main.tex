@@ -1,0 +1,353 @@
+\documentclass[oneside,openany]{tietreport}
+
+% Import images and graphics
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{float}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{xurl}
+\setlength{\emergencystretch}{3em}
+\hypersetup{hidelinks}
+
+% Bibliography configuration (Matching TIET template: Biber backend, alphabetic style)
+\usepackage[
+  date=year,
+  style=alphabetic,
+  backend=biber,
+  sorting=nty,
+  maxnames=5,
+  minnames=3,
+  maxalphanames=4,
+  minalphanames=3,
+  backref=true,
+  doi=false,
+  isbn=false,
+  url=false,
+  eprint=false
+]{biblatex}
+\addbibresource{references.bib}
+
+%% ==================================================
+%% TITLE PAGE FIELDS
+%% ==================================================
+\TitlePageLogo{tiet-logo.png}
+
+\TitlePageHeader{%
+  UCS 503 - Software Engineering%
+}
+
+\ProjectTitle{%
+  ProjNaN%
+}
+
+\ProjectSubTitle{%
+  An Educational Collaborative Project Management and Contribution Verification Platform%
+}
+
+\author{%
+  \texttt{1024160114} Vanshaj Sharma \\
+  \texttt{1024160100} Aryan Thakkar%
+}
+
+\TitlePageSubText{%
+  Group: \texttt{\textbf{3P14}} BE Third Year, CSE%
+}
+
+\AdvisorName{%
+  Dr. Anushka%
+}
+
+\TitlePageFooterText{{%
+    \large Final Evaluation \\[0.2cm]
+    \bfseries Computer Science and Engineering
+    Department%
+  } \\[0.15cm]
+  Thapar Institute of Engineering and Technology,
+  Patiala%
+}
+\raggedbottom
+
+\begin{document}
+
+\maketitle
+
+\tableofcontents
+\listoffigures
+\listoftables
+
+% ===== CHAPTER 1: INTRODUCTION =====
+
+\chapter{Introduction}
+
+\section{Background and Context}
+In undergraduate computer science and software engineering curricula, project-based learning (PBL) serves as a primary pedagogical methodology. Students collaborate in small teams to design, architect, and implement non-trivial software systems over multi-week laboratory modules or semester-long capstone courses~\cite{sommerville2015}.
+
+While collaborative development fosters teamwork and exposes students to modern software engineering lifecycles~\cite{pressman2019}, evaluating student group work presents persistent operational challenges. In conventional academic workflows, course instructors evaluate progress primarily through periodic presentations, status reports, or final code submissions. Consequently, instructors often lack direct, continuous visibility into individual developer participation, commit authorship, and task completion authenticity.
+
+\textit{ProjNaN} is an educational web platform designed to bridge this gap by unifying academic course administration with real-time software development telemetry. Unlike enterprise project management tools focused strictly on corporate workflows, ProjNaN aligns university course structures (faculty mentors, enrolled classes, unique join codes, student teams) with verified engineering signals: GitHub commits, pull requests, issues~\cite{githubapi2024}, heuristic task verification, and an idempotent contribution ledger.
+
+\subsection{Problem Statement}
+Academic evaluation of collaborative student software projects faces three distinct challenges:
+\begin{enumerate}
+  \item \textbf{Unequal Contribution Distribution (Free-Riding)}: Group grading models often conceal unequal work distribution. Active students may complete the majority of the implementation while disengaged team members receive unearned credit due to a lack of individual contribution auditing.
+  \item \textbf{Evaluation Opacity and Self-Reported Progress}: Faculty mentors frequently evaluate final deliverables without granular visibility into code authorship or technical evidence. Without role-enforced verification, students can mark tasks complete or inflate reward values without supporting implementation.
+  \item \textbf{Tooling Fragmentation}: Students and instructors typically rely on disconnected tools---issue trackers uncoupled from academic class rosters, GitHub for repository hosting, separate chat applications, and institutional learning management systems (LMS) for grading.
+\end{enumerate}
+
+\section{Project Objectives}
+The core objectives of the ProjNaN platform were formulated under the SMART (Specific, Measurable, Achievable, Relevant, Time-bound) framework and fully realized in the final implementation:
+\begin{enumerate}
+  \item \textbf{Objective 1: Role-Based Academic Management and Isolation}: Implement a role-based access control (RBAC) architecture distinguishing \texttt{teacher} and \texttt{student} roles, supporting unique class join codes, student class enrollment, class-scoped team joining, and strict object-level authorization (IDOR protection) across project workspaces.
+  \item \textbf{Objective 2: Repository Telemetry, Heuristic Verification, and Anti-Self-XP Controls}: Build an automated GitHub synchronization and webhook ingestion pipeline alongside an internal rule-based heuristic evaluator (confidence score from $0.50$ to $1.00$). Enforce server-side RBAC guards so that only teachers can approve task completions, confirm milestone bonuses, or assign custom XP rewards.
+  \item \textbf{Objective 3: Idempotent Contribution Ledger, Real-Time Collaboration, and Analytics}: Design an idempotent contribution engine keyed by \texttt{external\_id}, real-time project channel chat (WebSockets and Server-Sent Events), gamified ranks and weekly arena challenges, and team effort distribution analytics.
+\end{enumerate}
+
+% ===== CHAPTER 2: METHODOLOGY & DESIGN =====
+
+\chapter{Methodology and Design}
+
+\section{System Architecture}
+ProjNaN is structured as a layered client-server web application partitioned into four tiers: a presentation layer, an API gateway and security middleware layer, a domain service layer, and a relational persistence layer. The system interacts with the external GitHub REST API v3 and push webhooks~\cite{githubapi2024} for source code telemetry, while SQLite operating in Write-Ahead Logging mode~\cite{sqlite2024} serves as the primary persistence engine. The complete layered structure is shown in Figure~\ref{fig:architecture}.
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=0.88\textwidth,height=0.62\textheight,keepaspectratio]{diagrams/architecture.pdf}
+  \caption{ProjNaN Layered System Architecture}
+  \label{fig:architecture}
+\end{figure}
+
+The presentation layer communicates with the Express.js gateway over HTTPS REST, Server-Sent Events (SSE), and a dedicated WebSocket endpoint (\texttt{/ws/chat}). The gateway applies JWT authentication with token revocation, RBAC guards, IDOR checks, an XSS sanitizer, and a rate limiter before any request reaches the domain services. Three domain service groups (academic and task services, the GitHub and contribution engine, and collaboration and gamification) persist to a 20-table SQLite database, with the GitHub engine additionally exchanging data with the external GitHub cloud.
+
+\subsection{End-to-End Academic Workflow}
+The typical lifecycle of a student project on ProjNaN, from class creation to verified contribution audit, is summarized in Figure~\ref{fig:workflow}.
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=0.98\textwidth]{diagrams/workflow.pdf}
+  \caption{End-to-End Academic Collaboration Workflow}
+  \label{fig:workflow}
+\end{figure}
+
+The workflow proceeds through six stages. A teacher creates a class and shares its join code; students enroll and join teams. A project is then created with milestones and tasks and linked to a GitHub repository. Students implement tasks, communicate through live project channels, and push code. On completing a task, a student submits evidence (a pull request or commit reference) from which the heuristic evaluator computes a confidence score. The teacher confirms or rejects the task and marks milestones, after which XP, ranks, and badges are awarded and the effort distribution becomes available for audit.
+
+\subsection{Technical Stack}
+The final platform implementation uses modern open-source libraries and runtimes:
+\begin{itemize}
+  \item \textbf{Frontend:} React 19 (\texttt{v19.2.8})~\cite{react2024} with React Router DOM (\texttt{v7.18.2}), Lucide icons, Framer Motion, and GSAP, bundled via Vite (\texttt{v8.2.0})~\cite{vite2024} with Vercel SPA routing support.
+  \item \textbf{Backend:} Node.js (\texttt{v22+}) executing native ECMAScript Modules with Express.js (\texttt{v4.21.2})~\cite{express2024} and \texttt{ws} (\texttt{v8.23.0}) for real-time WebSocket communication.
+  \item \textbf{Database:} Embedded SQLite managed via Node.js native \texttt{node:sqlite} (\texttt{DatabaseSync}) running in Write-Ahead Logging (WAL) mode~\cite{sqlite2024} with enforced foreign key constraints across 20 relational tables.
+  \item \textbf{Security and Testing:} \texttt{bcryptjs} (10 salt rounds), HMAC-SHA256 JWT tokens~\cite{jwt2015} with JTI revocation (\texttt{revoked\_tokens}), AES-256-GCM encryption for GitHub Personal Access Tokens, XSS input sanitization, sliding-window rate limiting, \texttt{node:test}, and Supertest (\texttt{v7.0.0}).
+\end{itemize}
+
+\section{Implementation Details}
+
+\subsection{Module 1: Core Academic, Security, and Verification Engine}
+
+\subsubsection{1. Authentication, RBAC, and Academic Scoping}
+User identity is persisted in the \texttt{users} table with roles constrained strictly to \texttt{teacher} or \texttt{student}. Registration supports an optional \texttt{github\_username} handle, generates 64-character hex email verification tokens, and enforces password complexity rules. Active JWTs can be explicitly revoked on logout via the \texttt{revoked\_tokens} table.
+
+Teachers instantiate courses that generate unique 6-character join codes; students self-enroll via join codes, browse teams within their enrolled classes, and join teams via \texttt{POST /api/teams/:id/join}. Every team, project, task, analytics, chat, and GitHub endpoint enforces membership or instructor ownership checks to prevent cross-team unauthorized access (IDOR). Destructive actions such as deleting a project are restricted in both the UI and API to the class instructor or the team leader.
+
+\subsubsection{2. Task Lifecycle, Heuristic Scoring, and Anti-Self-XP Enforcement}
+Tasks progress through four states: \texttt{Planned} $\rightarrow$ \texttt{In Progress} $\rightarrow$ \texttt{Verification Pending} $\rightarrow$ \texttt{Completed}, as modeled in Figure~\ref{fig:statemachine}.
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=\textwidth]{diagrams/task-state-machine.pdf}
+  \caption{Task State Machine and Anti-Self-XP Verification}
+  \label{fig:statemachine}
+\end{figure}
+
+When a student submits completion evidence, the internal rule-based heuristic evaluator computes an objective confidence score:
+\begin{equation}
+  S_{\text{confidence}} = S_{\text{base}} + \delta_{\text{len}} + \delta_{\text{PR}} + \delta_{\text{commit}}
+\end{equation}
+where $S_{\text{base}} = 0.50$, $\delta_{\text{len}} = 0.15$ for explanations exceeding $30$ characters, $\delta_{\text{PR}} = 0.25$ for pull requests matched in \texttt{github\_activities} (or $+0.10$ for regex matches), and $\delta_{\text{commit}} = 0.20$ for commit SHA references. The final score is capped at $1.00$.
+
+To preserve academic integrity and eliminate self-awarded XP exploits:
+\begin{itemize}
+  \item Student-created tasks are server-capped at $50$~XP and student-created milestones at $100$~XP; only teachers can specify custom XP rewards.
+  \item Students cannot transition tasks directly to \texttt{Completed} via \texttt{PUT /api/tasks/:id} or mark milestones as completed (enforced with HTTP~403).
+  \item Direct contribution logging (\texttt{POST /api/progress/contributions}) is restricted strictly to the teacher role.
+\end{itemize}
+
+
+The XP rewards and caps enforced by the platform are consolidated in Table~\ref{tab:xp}.
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}X|c|>{\raggedright\arraybackslash}X|}
+  \hline
+  \textbf{Source} & \textbf{XP} & \textbf{Who can award / set} \\
+  \hline
+  GitHub commit & $+15$ & Automatic (sync or webhook) \\
+  GitHub pull request & $+25$ & Automatic (sync or webhook) \\
+  GitHub issue & $+10$ & Automatic (sync or webhook) \\
+  Student-created task & capped at $50$ & Server-enforced cap; completion needs teacher \\
+  Student-created milestone & capped at $100$ & Server-enforced cap; completion needs teacher \\
+  Custom task/milestone XP & any & Teacher only \\
+  \hline
+\end{tabularx}
+\caption{XP Rewards and Anti-Self-XP Caps}
+\label{tab:xp}
+\end{table}
+
+\subsection{Module 2: GitHub Telemetry, Real-Time Chat, and Gamification}
+
+\subsubsection{1. GitHub Synchronization, Webhooks, and Retroactive Attribution}
+Projects link to GitHub repositories with optional encrypted Personal Access Tokens (PATs) for private repositories. Both manual sync (\texttt{POST /api/github/:projectId/sync}) and HMAC-SHA256 verified push webhooks (\texttt{POST /api/github/webhook}) ingest commits ($+15$~XP), pull requests ($+25$~XP), and issues ($+10$~XP). The ingestion pipeline is shown in Figure~\ref{fig:pipeline}.
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=\textwidth]{diagrams/github-pipeline.pdf}
+  \caption{GitHub Telemetry Sync and Idempotent XP Pipeline}
+  \label{fig:pipeline}
+\end{figure}
+
+Author attribution matches incoming GitHub logins against team members via \texttt{github\_username}, \texttt{username}, or \texttt{name}. If a student links their GitHub handle after an initial repository sync, subsequent syncs retroactively reconcile previously unattributed entries (\texttt{user\_id IS NULL}) while the unique \texttt{external\_id} index prevents duplicate XP credits.
+
+\subsubsection{2. Real-Time Team Chat and Persistent Notifications}
+Each project automatically provisions team channels (\texttt{\#general}, \texttt{\#development}, \texttt{\#tasks}, \texttt{\#announcements}) and supports custom channels. Messages are persisted in \texttt{chat\_messages} and broadcast live over Server-Sent Events (SSE) and WebSockets (\texttt{/ws/chat}). A notification scheduler alerts users to overdue tasks, upcoming milestones, task rejections, and milestone completions.
+
+\subsubsection{3. Gamification, Weekly Arena, and Team Analytics}
+Student XP deterministically drives rank tiers: Novice ($0$--$249$), Explorer ($250$--$499$), Contributor ($500$--$999$), Expert ($1000$--$1999$), and Master ($2000+$). Teachers manage Weekly Arena challenges, while students submit evidence-gated completions (minimum $10$ characters, one completion per user per challenge). The tiers are listed in Table~\ref{tab:ranks}. The analytics module aggregates member contribution shares:
+\begin{equation}
+  P_i = \left( \frac{C_i}{\sum_{k=1}^{N} C_k} \right) \times 100
+\end{equation}
+where $C_i$ is the verified contribution total of member $i$ and $N$ is the team size. 
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{|l|c|}
+  \hline
+  \textbf{Rank Tier} & \textbf{XP Range} \\
+  \hline
+  Novice & $0$--$249$ \\
+  Explorer & $250$--$499$ \\
+  Contributor & $500$--$999$ \\
+  Expert & $1000$--$1999$ \\
+  Master & $2000+$ \\
+  \hline
+\end{tabular}
+\caption{Rank Tiers Derived from Student XP}
+\label{tab:ranks}
+\end{table}
+
+This distribution is presented alongside 14-day project velocity charts and instructor evaluation reviews.
+
+% ===== CHAPTER 3: RESULTS & EVALUATION =====
+
+\chapter{Results and Evaluation}
+
+\section{Testing Methodology}
+The final system was validated using an automated multi-tier verification strategy operating against isolated test databases:
+\begin{itemize}
+  \item \textbf{Unit and Schema Testing:} Verification of all 20 SQLite tables, foreign key cascades, WAL concurrency, PAT encryption round-trips, and idempotent transaction rollbacks.
+  \item \textbf{Integration Testing:} End-to-end HTTP API tests via Supertest covering authentication, class and team workflows, task heuristic verification, GitHub sync and webhooks, real-time SSE/WebSocket chat, and gamification.
+  \item \textbf{Security and Anti-Exploit Auditing:} Automated assertions for RBAC enforcement (HTTP~403 on student verification, milestone completion, and direct XP injection), IDOR isolation across teams, sliding-window rate limiting (HTTP~429), and XSS payload stripping.
+  \item \textbf{Frontend Static Analysis and Production Build:} Verification via ESLint (\texttt{npm run lint}) and Vite bundling (\texttt{npm run build}) to confirm zero lint errors or warnings and a clean production bundle.
+\end{itemize}
+
+\section{Performance and Verification Metrics}
+All 75 automated backend tests passed with 100\% success across 5 test suites in an isolated SQLite test run, as summarized in Table~\ref{tab:test_results}.
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\textwidth}{|l|>{\raggedright\arraybackslash}X|r|c|}
+  \hline
+  \textbf{Test Suite File} & \textbf{Capabilities Verified} & \textbf{Tests} & \textbf{Status} \\
+  \hline
+  \texttt{auth.test.js} & Registration (with GitHub handle), login, JWT revocation, email/reset tokens, profile updates & 20 & Passed \\
+  \texttt{chatRealtime\allowbreak.test.js} & Channel provisioning, message CRUD, SSE streaming, WebSocket dispatch & 8 & Passed \\
+  \texttt{coreWorkflow\allowbreak.test.js} & Classes, team join, tasks, heuristics, GitHub sync/backfill, webhooks, anti-self-XP guards & 31 & Passed \\
+  \texttt{gamification\allowbreak.test.js} & Weekly arena, evidence validation, rank tiers, class leaderboard, achievements & 8 & Passed \\
+  \texttt{security.test.js} & RBAC guards (403), IDOR isolation, XSS sanitization, rate limiting (429) & 8 & Passed \\
+  \hline
+  \textbf{Total Test Suite} & \textbf{Complete End-to-End Verification} & \textbf{75} & \textbf{Passed (75/75)} \\
+  \hline
+\end{tabularx}
+\caption{Automated Backend Test Suite Execution Results}
+\label{tab:test_results}
+\end{table}
+
+System build and verification measurements are presented in Table~\ref{tab:performance}.
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}X|r|>{\raggedright\arraybackslash}X|}
+  \hline
+  \textbf{Metric} & \textbf{Verified Measurement} & \textbf{Evaluation Method / Source} \\
+  \hline
+  Backend Test Pass Rate & $100\%$ (75/75 tests) & \texttt{npm test} across 5 suites \\
+  Test Execution Duration & $6.85$ s & Node.js test runner (\texttt{node:test}) \\
+  Frontend Lint Diagnostics & 0 errors, 0 warnings & \texttt{npm run lint} (ESLint) \\
+  Frontend Production JS Bundle & $719.85$ kB ($218.40$ kB gzip) & Vite production build (\texttt{dist/}) \\
+  Frontend Production CSS Bundle & $63.30$ kB ($11.00$ kB gzip) & Vite production build (\texttt{dist/}) \\
+  Auth Rate Limiting & Enforced (HTTP~429) & Automated test, \texttt{security.test.js} \\
+  Input Sanitization & Verified (0 script tags) & Automated test, \texttt{security.test.js} \\
+  \hline
+\end{tabularx}
+\caption{System Build and Verification Metrics}
+\label{tab:performance}
+\end{table}
+
+\section{Analysis}
+The evaluation confirmed that ProjNaN satisfies its academic and security goals:
+\begin{itemize}
+  \item \textbf{Zero Self-Awarded XP:} Backend RBAC checks and UI restrictions prevent students from inflating task or milestone XP or self-approving work, ensuring all XP reflects verified commits, arena evidence, or instructor confirmation.
+  \item \textbf{Accurate Developer Attribution:} Supporting optional GitHub usernames at signup and in user profiles, combined with retroactive activity reconciliation on sync, ensures commits map accurately to the contributing student even when institutional usernames differ from GitHub handles.
+  \item \textbf{Fault-Tolerant Synchronization:} Simulated GitHub API outages and HTTP 404 errors are captured gracefully by setting \texttt{sync\_status = 'error'} with descriptive diagnostics, without crashing the application.
+\end{itemize}
+
+\section{Objective Traceability}
+Table~\ref{tab:trace} maps each project objective to the implemented mechanism and the automated test suites that exercise it.
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{3.0cm}|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}p{3.2cm}|}
+  \hline
+  \textbf{Objective} & \textbf{Implemented Mechanism} & \textbf{Verified By} \\
+  \hline
+  1. RBAC and isolation & Teacher/student roles, class join codes, class-scoped team joining, IDOR checks & \texttt{auth}, \texttt{coreWorkflow}, \texttt{security} \\
+  2. Telemetry, heuristics, anti-self-XP & GitHub sync and HMAC webhooks, heuristic score ($0.50$--$1.00$), teacher-only approval & \texttt{coreWorkflow}, \texttt{security} \\
+  3. Ledger, chat, gamification, analytics & Idempotent \texttt{external\_id} ledger, SSE/WebSocket chat, ranks, weekly arena & \texttt{chatRealtime}, \texttt{gamification}, \texttt{coreWorkflow} \\
+  \hline
+\end{tabularx}
+\caption{Objective-to-Evidence Traceability}
+\label{tab:trace}
+\end{table}
+
+% ===== CHAPTER 4: CONCLUSION =====
+
+\chapter{Conclusion}
+
+\section{Summary of Work}
+ProjNaN was designed, implemented, and verified as a full-stack collaborative project management and contribution verification platform for undergraduate software engineering courses. By integrating class rosters, class-scoped team joining, task state machines, GitHub REST/webhook telemetry, real-time SSE/WebSocket chat, and an idempotent XP ledger, the platform provides instructors and students with a unified, transparent workspace.
+
+\section{Key Findings}
+\begin{itemize}
+  \item \textbf{Instructor-Gated Verification Preserves Integrity:} Combining automated heuristic pre-checks ($50\%$--$100\%$) with mandatory teacher approval eliminates self-XP inflation while reducing manual review friction.
+  \item \textbf{Unified Telemetry Discourages Free-Riding:} Attributing GitHub commits, pull requests, and verified tasks per individual member makes team participation auditable for both peers and instructors.
+  \item \textbf{Embedded WAL Persistence Simplifies Local Execution:} Using Node.js native \texttt{node:sqlite} in WAL mode delivered transactional ACID guarantees with zero external database setup during development and testing.
+\end{itemize}
+
+\section{Future Work and Recommendations}
+\begin{enumerate}
+  \item \textbf{Managed Cloud Database Migration:} Migrating from embedded SQLite to a managed relational database (such as PostgreSQL) to support horizontally scaled serverless deployments without ephemeral filesystem limitations.
+  \item \textbf{LLM-Assisted Code Diff Review:} Extending the current rule-based heuristic evaluator with semantic diff analysis over pull request patches to provide automated code quality feedback.
+  \item \textbf{Cross-Cohort Similarity Auditing:} Integrating source-code similarity checks across teams to assist instructors in detecting duplicate submissions across class sections.
+\end{enumerate}
+
+\section{Final Remarks}
+ProjNaN demonstrates that combining version control telemetry, deterministic heuristic verification, role-enforced approvals, and gamified contribution tracking creates a practical and accountable foundation for evaluating collaborative student software engineering projects.
+
+% ===== BIBLIOGRAPHY =====
+
+\printbibliography[heading=bibintoc]
+
+\end{document}

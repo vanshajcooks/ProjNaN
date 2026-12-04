@@ -1,92 +1,41 @@
-# Team Engineering Journals — Probon
+# team engineering journals - projnan
 
-**Course**: UCS 503 — Software Engineering (2026–27 ODD)  
-**Project**: **Probon** (An Educational Collaborative Project Management and Contribution Verification Platform)  
-**Laboratory Group**: `3P14`  
-**Department**: Computer Science and Engineering Department, Thapar Institute of Engineering and Technology, Patiala  
-**Course Instructor / Faculty Guide**: Dr. Anushka  
-**Evaluation Date**: October 16, 2026 (Mid-Semester Prototype Milestone)  
+- course: ucs 503 - software engineering (group 3p14)
+- guide: dr. anushka
+- dept: cse, tiet patiala
+- status: final evaluation complete (75/75 backend tests passing, clean vite build)
 
 ---
 
-## 👥 Student Engineering Team & Work Division
+## team & work split
 
-The Probon platform was engineered through an equal, complementary **50% / 50% division of responsibility** between Backend Systems Engineering and Frontend UI/UX Architecture:
+- **vanshaj sharma (`1024160114`)** — backend lead
+  - sqlite wal schema (20 tables), migrations & seeding
+  - express api, jwt auth + token revocation, rbac & idor guards
+  - github sync, aes-encrypted pats, push webhooks & retroactive author backfill
+  - anti-self-xp rules, heuristic verification engine, 75-test suite
+  - [vanshaj's journal](./1024160114-vanshaj/index.md)
 
-| Team Member | Roll Number | Role | Primary Domains & Technical Ownership | Direct Journal Link |
-| :--- | :--- | :--- | :--- | :--- |
-| **Vanshaj Sharma** | `1024160114` | **Backend Lead & Systems Architect** | SQLite WAL Persistence, Express REST API Services, Octokit GitHub Telemetry Engine, Deterministic Heuristic Verification, RBAC Security, Automated 52-Test Suite. | [**Vanshaj’s Journal ↗**](./1024160114-vanshaj/index.md) |
-| **Aryan Thakkar** | `1024160100` | **Frontend Lead & UI/UX Architect** | React 19 SPA Architecture, Design System Tokens, Interactive Drag-and-Drop Kanban Board, Faculty Review Portal, Arena Gamification, Vite Optimization ($412\text{ kB}$ bundle). | [**Aryan’s Journal ↗**](./1024160100-aryan/index.md) |
-
----
-
-## 📑 Core Milestone Document Contributions
-
-Both team members contributed equally to all major academic and engineering deliverables:
-
-```
-├── Project Proposal (September 2026)
-│   ├── Backend Feasibility, Architecture, & GitHub Verification Hypothesis: Vanshaj Sharma
-│   └── UX Problem Formulation, Wireframing, & Frontend Stack Selection: Aryan Thakkar
-│
-├── Software Requirements Specification (SRS v1.0) (October 2026)
-│   ├── Ch. 2 System Architecture & Persistence Models (PlantUML): Vanshaj Sharma
-│   ├── Ch. 3 Backend Modules (State Machine, GitHub Sync, Heuristics, RBAC): Vanshaj Sharma
-│   ├── Ch. 1 Introduction, Scope, & User Hierarchy (PlantUML): Aryan Thakkar
-│   ├── Ch. 3 Frontend Modules (Kanban Board, Teacher Portal, Gamification): Aryan Thakkar
-│   └── Ch. 4 Non-Functional Requirements (Security, Latency, a11y): Joint Authorship
-│
-└── Project Report (Prototype Stage) (October 16, 2026)
-    ├── Backend Services Implementation, WAL Benchmarks, & 52/52 Tests: Vanshaj Sharma
-    └── Frontend 9-View Implementation, Lighthouse Audit (96/100), & Bundling: Aryan Thakkar
-```
+- **aryan thakkar (`1024160100`)** — frontend lead
+  - react 19 + vite spa, routing & auth context
+  - student & teacher dashboards, class/team join flows
+  - task board, evidence modal, github sync feed & profile/signup forms
+  - real-time chat ui (sse), weekly arena & analytics charts
+  - [aryan's journal](./1024160100-aryan/index.md)
 
 ---
 
-## 🗓️ Weekly Development Timeline (Weeks 1 – 7)
+## timeline (weeks 1 - 8)
 
-```
-[Week 1] ─── Bootstrapping, Toolchain, & Design System
-            ├─ Vanshaj: Database WAL mode & migration runner
-            └─ Aryan: Vite + React 19, CSS tokens, & App Shell
-
-[Week 2] ─── Proposal Architecture & Data Modeling
-            ├─ Vanshaj: 11-table relational schema & idempotent seeding
-            └─ Aryan: Personas, low/high-fi wireframes, & responsive Landing page
-
-[Week 3] ─── Authentication & Session Infrastructure
-            ├─ Vanshaj: Dual-token JWT (access + httpOnly refresh) & bcrypt
-            └─ Aryan: AuthContext global state & <ProtectedRoute> navigation guards
-
-[Week 4] ─── Kanban State Machine & SRS Formulation
-            ├─ Vanshaj: Deterministic finite state machine & SRS Ch 2, 3, 4
-            └─ Aryan: Optimistic drag-and-drop Kanban board & SRS Ch 1, 2, 3
-
-[Week 5] ─── GitHub Telemetry Sync & Evidence Ingestion
-            ├─ Vanshaj: Octokit REST sync with composite key deduplication
-            └─ Aryan: Telemetry feed cards & commit picker evidence dialog
-
-[Week 6] ─── Heuristic Verification Engine & Gamification
-            ├─ Vanshaj: Rule-based confidence scoring engine (0.20 - 0.98)
-            └─ Aryan: Faculty review queue & Arena XP gamification dashboard
-
-[Week 7] ─── Mid-Semester Prototype Consolidation & Audits
-            ├─ Vanshaj: RBAC endpoint hardening & 52/52 automated test suite
-            └─ Aryan: Vite chunk splitting ($412 kB JS) & Lighthouse audit (96/100)
-```
-
----
-
-## 🔗 Quick Links to Individual Journals
-
-* **Vanshaj Sharma (Backend Lead)**:
-  * [Journal Index](./1024160114-vanshaj/index.md)
-  * [Proposal Contributions](./1024160114-vanshaj/project-proposal-contributions.md)
-  * [SRS Contributions](./1024160114-vanshaj/srs-contributions.md)
-  * [Project Report Contributions](./1024160114-vanshaj/project-report-contributions.md)
-
-* **Aryan Thakkar (Frontend Lead)**:
-  * [Journal Index](./1024160100-aryan/index.md)
-  * [Proposal Contributions](./1024160100-aryan/project-proposal-contributions.md)
-  * [SRS Contributions](./1024160100-aryan/srs-contributions.md)
-  * [Project Report Contributions](./1024160100-aryan/project-report-contributions.md)
+- **week 1:** repo setup, sqlite wal + migrations, react + vite app shell
+- **week 2:** database schema, seeding, wireframes & landing page
+- **week 3:** jwt auth, password hashing, auth context & protected routes
+- **week 4:** task state machine (`planned -> in progress -> verification pending -> completed`) + srs
+- **week 5:** github rest sync, `external_id` idempotency & commit feed ui
+- **week 6:** heuristic evidence confidence scoring, teacher review queue & arena xp
+- **week 7:** rbac hardening, rate limiting, prototype report (52/52 tests)
+- **week 8 (final):**
+  - real-time sse/websocket chat + scroll & sync fixes
+  - separated teacher vs student views and locked down all self-xp exploits
+  - added student `join team` flow, optional github username at signup/profile & retroactive commit xp backfill
+  - deployment prep (`vercel.json`, `VITE_API_URL`, `trust proxy`), 75/75 tests, and final report (`project-final-report/`)

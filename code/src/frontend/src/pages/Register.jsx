@@ -211,7 +211,7 @@ function Register() {
             </select>
 
             <label>
-              GitHub Username <small style={{ color: '#71717a' }}>(optional — for commit XP)</small>
+              GitHub Username <small style={{ color: '#71717a' }}>(optional, for commit XP)</small>
             </label>
             <input
               type="text"
