@@ -1,4 +1,4 @@
-﻿![Tiet Logo](assets/tiet-logo.svg){ .tiet-logo }
+![Tiet Logo](assets/tiet-logo.svg){ .tiet-logo }
 
 **UCS503: Software Engineering (Project)**  
 **TIET Patiala**
@@ -17,7 +17,7 @@ ProjNaN is an educational collaborative project management and verified contribu
 
 ## Installation
 
-Prerequisites: Node.js `>= 22.0.0` (for native `node:sqlite`) and `npm`.
+Prerequisites: Node.js `>= 22.0.0` (for native `node:sqlite`) and `npm`, plus Flutter `>= 3.47.0` and Android SDK/`adb` for the mobile app.
 
 ```shell
 # 1. Start the backend API (port 5000)
@@ -31,6 +31,12 @@ npm run dev
 cd code/src/frontend
 npm install
 npm run dev
+
+# 3. Start the Flutter mobile app (Android USB)
+cd code/src/app
+flutter pub get
+adb reverse tcp:5000 tcp:5000
+flutter run
 ```
 
 ## Verification
@@ -44,6 +50,11 @@ npm test
 cd code/src/frontend
 npm run lint
 npm run build
+
+# Run Flutter app static analysis and tests (136 tests)
+cd code/src/app
+flutter analyze --no-fatal-infos
+flutter test
 ```
 
 ## Project Deliverables

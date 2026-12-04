@@ -5,6 +5,7 @@
 <p align="center">
   <img src="https://img.shields.io/badge/React-19.2-61DAFB?style=flat-square&logo=react&logoColor=black" alt="React 19" />
   <img src="https://img.shields.io/badge/Vite-8.2-646CFF?style=flat-square&logo=vite&logoColor=white" alt="Vite 8" />
+  <img src="https://img.shields.io/badge/Flutter-3.50-02569B?style=flat-square&logo=flutter&logoColor=white" alt="Flutter 3.50" />
   <img src="https://img.shields.io/badge/Node.js-22+-339933?style=flat-square&logo=nodedotjs&logoColor=white" alt="Node 22+" />
   <img src="https://img.shields.io/badge/SQLite-WAL-003B57?style=flat-square&logo=sqlite&logoColor=white" alt="SQLite WAL" />
   <img src="https://img.shields.io/badge/Tests-75%2F75_Passing-22c55e?style=flat-square" alt="75/75 Tests Passing" />
@@ -34,6 +35,7 @@ Instead of relying on self-reported progress or final slide decks, ProjNaN ties 
 ProjNaN/
 ├── code/
 │   ├── src/
+│   │   ├── app/                   # Flutter mobile & web client (Riverpod + GoRouter, 136 tests)
 │   │   ├── backend/               # Express API, node:sqlite (WAL), WebSockets, 75 tests
 │   │   └── frontend/              # React 19 + Vite SPA
 ├── project-proposal/              # Initial proposal & problem statement
@@ -69,6 +71,7 @@ ProjNaN/
 ### Prerequisites
 - **Node.js `>= 22.0.0`** (required for built-in `node:sqlite`)
 - **npm**
+- **Flutter SDK `>= 3.47.0` / Dart `>= 3.13.7`** + **Android SDK (`adb`)** *(optional, for running the mobile app in `code/src/app`)*
 
 ### 1. Clone the repository
 ```bash
@@ -95,6 +98,27 @@ npm install
 npm run dev
 ```
 `vite.config.js` proxies `/api` requests to `http://localhost:5000` in development.
+
+### 4. Start the Mobile / Flutter App (`code/src/app`)
+With the backend running on port `5000`, open a terminal in `code/src/app`:
+```bash
+cd code/src/app
+flutter pub get
+```
+- **Physical Android Phone (USB with USB Debugging enabled):**
+  ```bash
+  adb reverse tcp:5000 tcp:5000
+  flutter run
+  ```
+- **Android Emulator:**
+  ```bash
+  flutter run --dart-define=API_URL=http://10.0.2.2:5000/api
+  ```
+- **Web Browser (`http://localhost:8080`):**
+  ```bash
+  flutter run -d web-server --web-port 8080
+  ```
+See [`code/src/app/README.md`](./code/src/app/README.md) for full mobile architecture and build details.
 
 ### Demo Accounts (after `npm run db:seed`)
 - **Teacher:** `teacher@example.com` / `Password123!`
@@ -125,11 +149,20 @@ npm run lint
 npm run build
 ```
 
+### Mobile App Analyze, Tests & APK Build (136 tests)
+```bash
+cd code/src/app
+flutter analyze --no-fatal-infos
+flutter test
+flutter build apk --release
+```
+
 ---
 
 ## Production Deployment Notes
 
 - **Frontend (`code/src/frontend`):** Ready for static hosting (e.g. Vercel). Includes `vercel.json` for React Router SPA rewrites and reads `VITE_API_URL` (pointing to `https://<your-backend-host>/api`).
+- **Mobile App (`code/src/app`):** Build a standalone Android APK pointing to your deployed backend via `flutter build apk --release --dart-define=API_URL=https://<your-backend-host>/api`.
 - **Backend (`code/src/backend`):** Requires a persistent Node 22+ host (e.g. Render, Railway, Fly.io, or a VPS) with a persistent disk for SQLite (`DATABASE_PATH`) and support for long-lived SSE/WebSocket connections. Set `NODE_ENV=production`, `JWT_SECRET`, `ENCRYPTION_KEY`, `CORS_ORIGINS`, and `APP_URL` in production.
 
 ---

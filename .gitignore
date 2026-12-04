@@ -19,8 +19,8 @@ dist/
 downloads/
 eggs/
 .eggs/
-lib/
-lib64/
+/lib/
+/lib64/
 parts/
 sdist/
 var/
@@ -471,3 +471,20 @@ node_modules/
 code/src/backend/data/*.sqlite*
 code/src/backend/.env
 test.txt
+
+## Flutter & Mobile App Artifacts
+!code/src/app/windows/runner/runner.exe.manifest
+code/src/app/.dart_tool/
+code/src/app/.flutter-plugins-dependencies
+code/src/app/.pub-cache/
+code/src/app/.pub/
+code/src/app/build/
+code/src/app/coverage/
+code/src/app/android/.gradle/
+code/src/app/android/build/
+code/src/app/android/local.properties
+code/src/app/android/gradlew
+code/src/app/android/gradlew.bat
+code/src/app/android/gradle/wrapper/gradle-wrapper.jar
+*.apk
+*.aab
