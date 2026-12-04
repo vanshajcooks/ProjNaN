@@ -1,0 +1,5 @@
+node_modules
+.env
+data/*.sqlite*
+tests
+npm-debug.log*
